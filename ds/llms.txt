@@ -34,6 +34,31 @@ In a claude.ai artifact, which can't load stylesheets from other sites, paste bo
   stands for an icon of that name and size. Put your own inline SVG there, the same size, in currentColor.
 - Font: Cera Pro where it's installed or licensed, Inter otherwise.
 
+## Rebuilding a page from a real product
+
+When a page is a product's existing page (a live page, a screenshot, a brief), the source is evidence of what the
+page means, never of how it looks. Explore it only when the person asks you to and gives you access; what you may
+change there is theirs to say.
+
+1. Find what's decided first. If the docs have a page of the same thing (its home), start from it and only name
+   what this page does differently (its twists). Don't reinvent a page that exists.
+2. Recognise the page type by what people do there: a list (find, filter and open rows of one kind), a to-do list
+   (tick work off), a sheet (edit cells and save), a board, a calendar, a form, a record. Follow that type's docs
+   page; for a type the docs don't have, say so, and build it from the components.
+3. Read before you click: the page's text and structure hold more than the screen (every column, cut-off cards,
+   tooltips, icon names). Then click what a person would: filters, menus, a row, a checkbox (the bulk bar), the
+   create action. Note the longest values, empty ones, every status, and how money and dates are written.
+4. Write the evidence down as you go, each item marked seen (on screen), explored (found in a menu or by a click)
+   or inferred, and keep a list of everything you change.
+5. From it, write two short things before any markup:
+   - what exists: the thing (what one row is), its fields and what each holds, its statuses and the next step
+     from each, its actions (which work on several at once, which can't be undone);
+   - what the page is for: who comes, what they come to do, what they look at first after the name.
+6. Ask the person only about meaning the evidence can't settle (whose a value is, what a status means), in plain
+   words with named options. How the page looks and behaves is the system's to decide, never a question.
+7. Build the page from the system's components. Leave behind how the original draws, places or orders things,
+   and list what you left behind and which of the system's rules takes over.
+
 ## Tokens
 
 color-surface: --color-surface-canvas --color-surface-default --color-surface-raised --color-surface-sunken --color-surface-hover --color-surface-hover-control --color-surface-hover-raised --color-surface-current --color-surface-selected --color-surface-disabled --color-surface-inverse --color-surface-inverse-hover --color-surface-inverse-active --color-surface-chrome --color-surface-chrome-hover --color-surface-chrome-selected --color-surface-chrome-field --color-surface-sidebar --color-surface-sidebar-hover --color-surface-group --color-surface-header --color-surface-tooltip --color-surface-tint --color-surface-tint-hover --color-surface-tint-active --color-surface-scrim
