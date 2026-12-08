@@ -55,7 +55,20 @@ change there is theirs to say.
      from each, its actions (which work on several at once, which can't be undone);
    - what the page is for: who comes, what they come to do, what they look at first after the name.
 6. Ask the person only about meaning the evidence can't settle (whose a value is, what a status means), in plain
-   words with named options. How the page looks and behaves is the system's to decide, never a question.
+   words with named options. How the page looks and behaves is the system's to decide, never a question, except
+   where the system has nothing to decide with: a page type or a part it doesn't have yet (a dashboard, a chart).
+   Those are “to be made” questions, each with two candidates drawn in the system's tokens, kept apart from the
+   questions about meaning and marked as new, waiting for the person's approval before they join the system. For a
+   long survey, ask in two rounds: what the page is for first, then what's to be made.
+   Ask with a visual survey when you can make a page beside the chat (an artifact): one decision a screen, “better
+   with one, or two?”. Each option is drawn as the page would look with it, in the system's own markup and this
+   CSS (the part that changes, not the whole page), the change outlined; your pick labelled “Claude's pick”. Every
+   question also offers “Your own answer” (a text field) and “Leave it to Claude” (your pick stands, marked as
+   waiting for their eye). It opens with what the system covers alone (the components and rules the page uses
+   as they are), what the answers decide, and what would be new. When the page starts from a home (step 1), it
+   says what's carried over and asks only about the twists, each option marked “As on <home>” or “Differs”. It
+   ends with a summary and a way to send the answers back (a button where the chat allows it, Copy answers
+   otherwise). Questions in the chat only for one to three quick ones, or where a page can't be made.
 7. Build the page from the system's components. Leave behind how the original draws, places or orders things,
    and list what you left behind and which of the system's rules takes over.
 
