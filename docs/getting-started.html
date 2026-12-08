@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="../system/bolster.css?v=85f03158">
-<link rel="stylesheet" href="assets/site.css?v=85f03158">
+<link rel="stylesheet" href="../system/bolster.css?v=33aaabe9">
+<link rel="stylesheet" href="assets/site.css?v=33aaabe9">
 <script>try{const t=localStorage.getItem("bds-theme");if(t&&t!=="auto")document.documentElement.dataset.theme=t}catch{}</script>
 <script>window.goatcounter = { no_onload: window.top !== window, path() { let f = new URLSearchParams(location.search).get("from"); try { if (f) sessionStorage.setItem("bc-from", f); else f = sessionStorage.getItem("bc-from"); } catch {} return location.pathname + location.hash.split("?")[0] + (f ? `?from=${encodeURIComponent(f)}` : ""); } };
 addEventListener("hashchange", () => window.top === window && window.goatcounter.count?.({ path: window.goatcounter.path() }));</script>
@@ -45,7 +45,7 @@ addEventListener("hashchange", () => window.top === window && window.goatcounter
       <p class="doc-eyebrow">Overview</p>
       <h1>Getting started</h1>
       <p class="doc-lead">How to find your way around the system as a designer, and how to bring it into a page or a prototype as a developer.</p>
-      <div class="doc-meta"><span class="doc-meta-files"><code>bolster.css</code><code>tokens.css</code><code>base.css</code><code>components/tooltip.js</code></span><span class="doc-meta-date">Updated 2026-10-30</span></div>
+      <div class="doc-meta"><span class="doc-meta-files"><code>bolster.css</code><code>tokens.css</code><code>base.css</code><code>components/tooltip.js</code></span><span class="doc-meta-date">Updated 2026-11-06</span></div>
     </header>
     <div class="doc-body">
       <article class="doc-content">
@@ -75,25 +75,30 @@ addEventListener("hashchange", () => window.top === window && window.goatcounter
 
 <h2 id="for-developers">For developers</h2>
 <h3 id="install">Install</h3>
-<p>The package is <code>bolster-ds</code>. Install it from a local clone, or from the private repository if you have access.</p>
-<div class="doc-code-wrap"><button type="button" class="doc-copy" data-copy>Copy</button><pre class="doc-code" tabindex="0"><code># from a local clone
-npm i ../path/to/Bolster
-
-# from GitHub (needs access to mumble-jam/bolster-ds)
-npm i github:mumble-jam/bolster-ds</code></pre></div>
+<p>The whole system is at one public address, with nothing to log in to: <a href="https://mumble-jam.github.io/bolster-list-concept/ds/llms.txt">mumble-jam.github.io/bolster-list-concept/ds/</a>. Take it the way that fits where you are.</p>
+<p><strong>In a page</strong> (a prototype, a quick test, a page Claude writes): link the one stylesheet. The script is optional: tooltips, field formats, forms and the combobox.</p>
+<div class="doc-code-wrap"><button type="button" class="doc-copy" data-copy>Copy</button><pre class="doc-code" tabindex="0"><code>&lt;link rel="stylesheet" href="https://mumble-jam.github.io/bolster-list-concept/ds/bolster.css"&gt;
+&lt;script src="https://mumble-jam.github.io/bolster-list-concept/ds/bolster.js" defer&gt;&lt;/script&gt;</code></pre></div>
+<p><strong>In a project</strong> (Vite, React): install the package from the same address, no GitHub access needed. To update it, run the same command again.</p>
+<div class="doc-code-wrap"><button type="button" class="doc-copy" data-copy>Copy</button><pre class="doc-code" tabindex="0"><code>npm i https://mumble-jam.github.io/bolster-list-concept/ds/bolster-ds.tgz</code></pre></div>
+<p><strong>In a chat with Claude</strong>: point it at the guide, which has the rules, every token and every component with its markup.</p>
+<div class="doc-code-wrap"><button type="button" class="doc-copy" data-copy>Copy</button><pre class="doc-code" tabindex="0"><code>Use the Bolster design system: read https://mumble-jam.github.io/bolster-list-concept/ds/llms.txt</code></pre></div>
+<p>A claude.ai artifact can't load another site's stylesheet: paste <code>bolster.css</code> into its <code>&lt;style&gt;</code> instead. Fonts and icons aren't in the package: Cera Pro is licensed (the hosted stylesheet loads it, the package falls back to Inter), and the icons are Font Awesome Pro, so draw your own SVG at the size an example gives.</p>
 
 <h3 id="import">Import</h3>
-<p><code>system/bolster.css</code> imports everything: tokens, base, every component and the list page pattern. You can also import single files, as long as tokens and base come with them. Components read semantic tokens, and base sets which surface a thing sits on, which buttons and toolbars read.</p>
+<p><code>bolster-ds</code> is everything: tokens, base, every component and the list page pattern, in one file. You can also import single files, as long as tokens and base come with them. Components read semantic tokens, and base sets which surface a thing sits on, which buttons and toolbars read.</p>
 <div class="doc-code-wrap"><button type="button" class="doc-copy" data-copy>Copy</button><pre class="doc-code" tabindex="0"><code>// everything
-import "bolster-ds/system/bolster.css";
+import "bolster-ds";
+import "bolster-ds/bolster.js";   // optional behaviour
 
 // or file by file
 import "bolster-ds/system/tokens.css";
 import "bolster-ds/system/base.css";
 import "bolster-ds/system/components/button.css";
 import "bolster-ds/system/components/badge.css";</code></pre></div>
-<p>Without a bundler, link the same file: <code>&lt;link rel="stylesheet" href="…/system/bolster.css?v=85f03158"&gt;</code>. Every file declares the layer order before anything else, so the order holds whatever order the files arrive in:</p>
+<p>Every file declares the layer order before anything else, so the order holds whatever order the files arrive in:</p>
 <div class="doc-code-wrap"><button type="button" class="doc-copy" data-copy>Copy</button><pre class="doc-code" tabindex="0"><code>@layer tokens, base, components, utilities;</code></pre></div>
+<p>Working on the system itself, install from a clone instead (<code>npm i ../path/to/Bolster</code>), so a change shows without publishing.</p>
 
 <h3 id="markup">Markup</h3>
 <ul>
@@ -136,15 +141,15 @@ import "bolster-ds/system/components/badge.css";</code></pre></div>
   <li>Icons in the page are Regular. The app shell's chrome draws Light copies under <code>l-&lt;name&gt;</code>. A page never picks the weight.</li>
   <li>Which icon means what is decided in <code>system/model/icons.json</code>, one icon per meaning.</li>
 </ul>
-<div class="doc-code-wrap"><button type="button" class="doc-copy" data-copy>Copy</button><pre class="doc-code" tabindex="0"><code>&lt;script src="concepts/shared/icons.js?v=85f03158"&gt;&lt;/script&gt;
+<div class="doc-code-wrap"><button type="button" class="doc-copy" data-copy>Copy</button><pre class="doc-code" tabindex="0"><code>&lt;script src="concepts/shared/icons.js?v=33aaabe9"&gt;&lt;/script&gt;
 &lt;script&gt;
   const ic = (name, size = 16, o) =&gt; window.BolsterIcons(name, size, o);
   refresh.innerHTML = ic("refresh-cw", 16);
 &lt;/script&gt;</code></pre></div>
 
 <h3 id="tooltips">Tooltips</h3>
-<p>Every icon without a label has a tooltip. Put <code>data-tip</code> on the icon or its control, and load <code>system/components/tooltip.js</code> once per page. It draws a single tooltip in the top layer, so no card or table clips it. The tooltip appears after a short pause under a mouse and at once on keyboard focus. The element keeps its own name in <code>aria-label</code>, and screen readers don't read the tooltip. Touch screens have no hover, so never put the only copy of something important in a tooltip.</p>
-<div class="doc-code-wrap"><button type="button" class="doc-copy" data-copy>Copy</button><pre class="doc-code" tabindex="0"><code>&lt;script src="…/system/components/tooltip.js?v=85f03158"&gt;&lt;/script&gt;
+<p>Every icon without a label has a tooltip. Put <code>data-tip</code> on the icon or its control, and load <code>bolster.js</code> once per page (or <code>system/components/tooltip.js</code> on its own). It draws a single tooltip in the top layer, so no card or table clips it. The tooltip appears after a short pause under a mouse and at once on keyboard focus. The element keeps its own name in <code>aria-label</code>, and screen readers don't read the tooltip. Touch screens have no hover, so never put the only copy of something important in a tooltip.</p>
+<div class="doc-code-wrap"><button type="button" class="doc-copy" data-copy>Copy</button><pre class="doc-code" tabindex="0"><code>&lt;script src="https://mumble-jam.github.io/bolster-list-concept/ds/bolster.js" defer&gt;&lt;/script&gt;
 
 &lt;button class="button" data-variant="ghost" data-icon-only aria-label="Refresh" data-tip="Refresh"&gt;…svg…&lt;/button&gt;
 &lt;span data-tip="Labor and materials"&gt;…svg…&lt;/span&gt;</code></pre></div>
@@ -152,7 +157,7 @@ import "bolster-ds/system/components/badge.css";</code></pre></div>
 <h3 id="in-the-react-prototype">In the React prototype</h3>
 <p>The semantic tokens use the same names as the React prototype's <code>theme.css</code>, so the prototype and this CSS read the same variables. The breakpoints are Tailwind's (640, 768, 1024, 1280), so the prototype's utilities keep working beside the components. Import the stylesheet once at the app's entry and write the same classes and attributes in JSX.</p>
 <div class="doc-code-wrap"><button type="button" class="doc-copy" data-copy>Copy</button><pre class="doc-code" tabindex="0"><code>// main.tsx
-import "bolster-ds/system/bolster.css";
+import "bolster-ds";
 
 // a component
 &lt;button className="button" data-variant="brand"&gt;Preview and send&lt;/button&gt;</code></pre></div>
@@ -166,22 +171,22 @@ npm run serve        # http://localhost:4178</code></pre></div>
   <li><a href="http://localhost:4178/concepts/data-list/index.html">localhost:4178/concepts/data-list/index.html</a>: the job list concept.</li>
 </ul>
 <p>Before a change lands, the checks run: <code>npm run contrast</code> after any token change, then <code>npm run pages</code>, <code>npm run test:visual</code> and <code>npm run test:a11y</code>, plus the three browser checks for corners, icons and tooltips. What each one does, and when to run it, is in <a href="resources/contributing.html#the-checks">Contributing: the checks</a>.</p>
-<h2 id="decisions-and-contracts">Decisions and contracts</h2><ul class="doc-refs" role="list"><li><a class="doc-ref-card" href="resources/decisions.html#d1"><span class="doc-ref-id">D1</span><span class="doc-ref-title">Token structure follows the prototype</span><span class="badge" data-tone="success">Decided</span></a></li><li><a class="doc-ref-card" href="resources/decisions.html#d14"><span class="doc-ref-id">D14</span><span class="doc-ref-title">Dark theme</span><span class="badge" data-tone="warning">Proposed</span></a></li><li><a class="doc-ref-card" href="resources/decisions.html#d19"><span class="doc-ref-id">D19</span><span class="doc-ref-title">No Tailwind default palette</span><span class="badge" data-tone="success">Decided</span></a></li><li><a class="doc-ref-card" href="resources/decisions.html#d20"><span class="doc-ref-id">D20</span><span class="doc-ref-title">Delivery: plain CSS, layered, low specificity</span><span class="badge" data-tone="success">Decided</span></a></li><li><a class="doc-ref-card" href="resources/decisions.html#d23"><span class="doc-ref-id">D23</span><span class="doc-ref-title">Icons: Font Awesome 6 Pro</span><span class="badge" data-tone="success">Decided</span></a></li><li><a class="doc-ref-card" href="resources/decisions.html#d52"><span class="doc-ref-id">D52</span><span class="doc-ref-title">Every icon without a label has a tooltip</span><span class="badge" data-tone="success">Decided</span></a></li><li><a class="doc-ref-card" href="resources/decisions.html#d84"><span class="doc-ref-id">D84</span><span class="doc-ref-title">Icons in the page are Regular; the app shell's are Light</span><span class="badge" data-tone="success">Decided</span></a></li></ul>
+<h2 id="decisions-and-contracts">Decisions and contracts</h2><ul class="doc-refs" role="list"><li><a class="doc-ref-card" href="resources/decisions.html#d1"><span class="doc-ref-id">D1</span><span class="doc-ref-title">Token structure follows the prototype</span><span class="badge" data-tone="success">Decided</span></a></li><li><a class="doc-ref-card" href="resources/decisions.html#d14"><span class="doc-ref-id">D14</span><span class="doc-ref-title">Dark theme</span><span class="badge" data-tone="warning">Proposed</span></a></li><li><a class="doc-ref-card" href="resources/decisions.html#d19"><span class="doc-ref-id">D19</span><span class="doc-ref-title">No Tailwind default palette</span><span class="badge" data-tone="success">Decided</span></a></li><li><a class="doc-ref-card" href="resources/decisions.html#d20"><span class="doc-ref-id">D20</span><span class="doc-ref-title">Delivery: plain CSS, layered, low specificity</span><span class="badge" data-tone="success">Decided</span></a></li><li><a class="doc-ref-card" href="resources/decisions.html#d23"><span class="doc-ref-id">D23</span><span class="doc-ref-title">Icons: Font Awesome 6 Pro</span><span class="badge" data-tone="success">Decided</span></a></li><li><a class="doc-ref-card" href="resources/decisions.html#d52"><span class="doc-ref-id">D52</span><span class="doc-ref-title">Every icon without a label has a tooltip</span><span class="badge" data-tone="success">Decided</span></a></li><li><a class="doc-ref-card" href="resources/decisions.html#d84"><span class="doc-ref-id">D84</span><span class="doc-ref-title">Icons in the page are Regular; the app shell's are Light</span><span class="badge" data-tone="success">Decided</span></a></li><li><a class="doc-ref-card" href="resources/decisions.html#d160"><span class="doc-ref-id">D160</span><span class="doc-ref-title">The system plugs in from one public address, with nothing to log in to</span><span class="badge" data-tone="info">Trying out</span></a></li></ul>
       </article>
       <nav class="doc-toc" aria-label="On this page"><p>On this page</p><ul role="list"><li><a href="#for-designers">For designers</a></li><li><a href="#for-developers">For developers</a></li><li><a href="#running-it-locally">Running it locally</a></li><li><a href="#decisions-and-contracts">Decisions and contracts</a></li></ul></nav>
     </div>
     <nav class="doc-pager" aria-label="Previous and next"><a class="doc-pager-link" data-dir="prev" href="principles.html"><span>Previous</span><b>Principles</b></a><a class="doc-pager-link" data-dir="next" href="architecture.html"><span>Next</span><b>How the system is built</b></a></nav>
   </main>
-  <footer class="doc-foot"><span>Bolster design system · Status quo, October 2026</span><span>Built 2026-11-06 from <code>system/</code> and <code>docs/</code></span></footer>
+  <footer class="doc-foot"><span>Bolster design system · Status quo, October 2026</span><span>Built 2026-12-08 from <code>system/</code> and <code>docs/</code></span></footer>
 </div>
 <dialog class="doc-search" aria-label="Search the documentation" closedby="any">
   <label class="doc-search-field"><i data-icon="search" data-size="16"></i><input type="search" placeholder="Search components, tokens, decisions" aria-label="Search" aria-controls="doc-search-results" autocomplete="off"><kbd>Esc</kbd></label>
   <ul class="doc-search-results" id="doc-search-results" role="listbox" aria-label="Results"></ul>
 </dialog>
 <script>window.DOC_ROOT=""</script>
-<script src="../shared/icons.js?v=85f03158"></script>
-<script src="../system/components/tooltip.js?v=85f03158"></script>
-<script src="assets/search-index.js?v=85f03158"></script>
-<script src="assets/site.js?v=85f03158"></script>
+<script src="../shared/icons.js?v=33aaabe9"></script>
+<script src="../system/components/tooltip.js?v=33aaabe9"></script>
+<script src="assets/search-index.js?v=33aaabe9"></script>
+<script src="assets/site.js?v=33aaabe9"></script>
 </body>
 </html>

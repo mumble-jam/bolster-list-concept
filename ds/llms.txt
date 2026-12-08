@@ -1,0 +1,505 @@
+# Bolster design system 0.1.0
+
+Plain CSS for Bolster, the construction management app: tokens, components and the list page, light and dark.
+Documentation with every component live: https://mumble-jam.github.io/bolster-list-concept/docs/
+
+## Plug it in
+
+In any HTML page (a prototype, a CodePen, a page Claude writes):
+
+    <link rel="stylesheet" href="https://mumble-jam.github.io/bolster-list-concept/ds/bolster.css">
+    <script src="https://mumble-jam.github.io/bolster-list-concept/ds/bolster.js" defer></script>   <!-- optional: tooltips, field formats, forms, the combobox -->
+
+In a Vite or React project, no GitHub access needed:
+
+    npm i https://mumble-jam.github.io/bolster-list-concept/ds/bolster-ds.tgz
+
+    import "bolster-ds";              // all the CSS
+    import "bolster-ds/bolster.js";   // optional behaviour
+
+To get a newer version later, run the same npm i again.
+In a claude.ai artifact, which can't load stylesheets from other sites, paste bolster.css into a <style> instead.
+
+## Rules
+
+- Write markup with the system's classes and data attributes; don't restyle them. Variants and sizes are data attributes:
+  <button class="button" data-variant="secondary" data-size="sm">.
+- Your own CSS uses the semantic tokens below (var(--color-text), var(--space-4)), never raw colours or pixel values,
+  so it follows light and dark. Never use the palette's ramps (--color-cement-500 and the like).
+- Light and dark follow the system setting; <html data-theme="dark"> or "light" forces one.
+- Everything is in cascade layers (tokens, base, components, utilities): CSS outside a layer wins over the system.
+- Words are in sentence case. Buttons say what they do ("Create job", not "OK").
+- An icon without a label gets aria-label and data-tip="…" (the tooltip, drawn by bolster.js).
+- Icons are Font Awesome 6 Pro (Regular), which isn't included: in the examples, <i data-icon="calendar" data-size="16">
+  stands for an icon of that name and size. Put your own inline SVG there, the same size, in currentColor.
+- Font: Cera Pro where it's installed or licensed, Inter otherwise.
+
+## Tokens
+
+color-surface: --color-surface-canvas --color-surface-default --color-surface-raised --color-surface-sunken --color-surface-hover --color-surface-hover-control --color-surface-hover-raised --color-surface-current --color-surface-selected --color-surface-disabled --color-surface-inverse --color-surface-inverse-hover --color-surface-inverse-active --color-surface-chrome --color-surface-chrome-hover --color-surface-chrome-selected --color-surface-chrome-field --color-surface-sidebar --color-surface-sidebar-hover --color-surface-group --color-surface-header --color-surface-tooltip --color-surface-tint --color-surface-tint-hover --color-surface-tint-active --color-surface-scrim
+color-content: --color-content-primary --color-content-secondary --color-content-tertiary --color-content-disabled --color-content-inverse --color-content-on-chrome --color-content-on-chrome-muted --color-content-on-accent --color-content-on-brand --color-content-on-primary --color-content-link --color-content-section --color-content-on-avatar
+color-highlight: --color-highlight-search
+color-line: --color-line-subtle --color-line-default --color-line-strong --color-line-card --color-line-input --color-line-input-hover --color-line-focus --color-line-chrome --color-line-sidebar --color-line-rail --color-line-card-edge
+color-action: --color-action-primary --color-action-brand --color-action-brand-hover --color-action-brand-on-inverse --color-action-accent --color-action-accent-hover --color-action-accent-subtle --color-action-secondary-edge --color-action-secondary-edge-bottom --color-action-secondary-hover --color-action-ghost-hover --color-action-ghost-active --color-action-danger --color-action-danger-hover
+color-feedback: --color-feedback-neutral-surface --color-feedback-neutral-content --color-feedback-success-surface --color-feedback-success-content --color-feedback-warning-surface --color-feedback-warning-content --color-feedback-danger-surface --color-feedback-danger-content --color-feedback-danger-solid --color-feedback-info-surface --color-feedback-info-content --color-feedback-danger-on-inverse --color-feedback-danger-on-chrome --color-feedback-success-accent --color-feedback-warning-accent --color-feedback-danger-accent --color-feedback-info-accent
+color-status: --color-status-lead-surface --color-status-lead-content --color-status-lead-dot --color-status-draft-surface --color-status-draft-content --color-status-draft-dot --color-status-pending-surface --color-status-pending-content --color-status-pending-dot --color-status-booked-surface --color-status-booked-content --color-status-booked-dot --color-status-in-progress-surface --color-status-in-progress-content --color-status-in-progress-dot --color-status-active-surface --color-status-active-content --color-status-active-dot --color-status-outstanding-surface --color-status-outstanding-content --color-status-outstanding-dot --color-status-draft-mark --color-status-pending-mark --color-status-in-progress-mark
+color-control: --color-control-on --color-control-off --color-control-knob --color-control-selected --color-control-check
+color-avatar: --color-avatar-1 --color-avatar-2 --color-avatar-3 --color-avatar-4 --color-avatar-5 --color-avatar-6 --color-avatar-7 --color-avatar-8
+color-focus: --color-focus-ring
+focus: --focus-ring-width --focus-ring-offset
+font: --font-sans --font-display --font-mono --font-weight-regular --font-weight-medium --font-weight-bold
+text: --text-xxs --text-xs --text-sm --text-base --text-lg --text-xl --text-2xl --text-3xl --text-4xl
+leading: --leading-xs --leading-sm --leading-base --leading-lg --leading-xl --leading-2xl --leading-3xl --leading-tight
+spacing: --spacing
+space: --space-0 --space-px --space-0-5 --space-1 --space-2 --space-3 --space-4 --space-5 --space-6 --space-8 --space-10 --space-12 --space-16 --space-20
+control: --control-height-sm --control-height-md --control-height-lg
+touch: --touch-target-min
+border: --border-width-default --border-width-strong
+shell: --shell-top-bar-height --shell-rail-width --shell-rail-expanded-width --shell-sidebar-width --shell-bottom-bar-height --shell-top-control-height --shell-rail-item-size --shell-sidebar-header-height --shell-nav-item-height
+content: --content-max-width --content-max-width-wide --content-max-width-reading --content-max-width-focused
+radius: --radius-2xs --radius-xs --radius-sm --radius-md --radius-lg --radius-xl --radius-full --radius-field --radius-checkbox --radius-control --radius-row --radius-tooltip --radius-toast --radius-card --radius-menu --radius-dialog --radius-sheet --radius-window
+inset: --inset-card --inset-menu
+shadow: --shadow-raised --shadow-overlay --shadow-drag --shadow-popover --shadow-card --shadow-card-hover --shadow-card-pressed --shadow-card-selected
+color-shadow: --color-shadow-tint
+drop: --drop-shadow-float --drop-shadow-float-over
+gradient: --gradient-card
+card: --card-lift --card-sink --card-shadow-reach-block --card-shadow-reach-inline
+z: --z-base --z-raised --z-sticky --z-shell --z-modal --z-popover --z-toast --z-tooltip --z-drag
+duration: --duration-instant --duration-fast --duration-medium --duration-press --duration-release --duration-chrome --duration-menu-open --duration-menu-close --duration-menu-section --duration-navpop --duration-navpop-fade --duration-drawer --duration-icon-swap --duration-icon-swap-fade --duration-panel --duration-resize --duration-resize-fade --duration-make-room --duration-label-cut --duration-label-fade --duration-reveal --duration-reveal-grow --duration-conceal --duration-spin --duration-shimmer
+ease: --ease-standard --ease-out --ease-emphasized --ease-reveal --ease-in --ease-out-soft
+delay: --delay-menu-open --delay-menu-section --delay-label-fade --delay-tooltip --delay-tip
+stagger: --stagger-menu-section
+drag: --drag-scale
+
+## Components
+
+### Address field
+
+A site's address, looked up as you type and kept in parts, each editable. Without a lookup service it's the same fields, typed by hand, so a product can add the lookup later.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/address-field.html
+
+    <div class="address" data-country="US" style="inline-size:min(100%,36rem)">
+      <div class="form-row">
+        <div class="field"><label class="field-label" for="adf-street">Street address</label><div class="combobox" data-lookup><input class="input" id="adf-street" role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" value="1208 Barton Springs Rd"></div></div>
+        <div class="field" data-width="8"><label class="field-label" for="adf-unit">Unit <span class="field-optional">(optional)</span></label><input class="input" id="adf-unit"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label class="field-label" for="adf-city">City</label><input class="input" id="adf-city" value="Austin"></div>
+        <div class="field" data-width="12"><label class="field-label" for="adf-state">State</label><div class="select"><select class="input" id="adf-state"><option>Texas</option><option>Oklahoma</option></select></div></div>
+        <div class="field" data-width="8"><label class="field-label" for="adf-zip">ZIP code</label><input class="input" id="adf-zip" value="78704" inputmode="numeric"></div>
+      </div>
+      <div class="field"><label class="field-label" for="adf-country">Country</label><div class="select"><select class="input" id="adf-country"><option>United States</option><option>Canada</option></select></div></div>
+    </div>
+
+### App shell
+
+The chrome around every page: the top bar, the navigation, the page header and the canvas behind it. On desktop, Bolster's two layers (the rail and the section sidebar); under 1024, one menu from a floating button.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/app-shell.html
+
+    <header class="top-bar" style="position:static;block-size:var(--shell-top-bar-height)">
+      <button type="button" class="button" data-variant="ghost" data-icon-only aria-label="Open menu" data-tip="Menu"><i data-icon="l-menu" data-size="16"></i></button>
+      <label class="top-bar-search"><i data-icon="search" data-size="16"></i><input type="search" placeholder="Search" aria-label="Search" autocomplete="off" spellcheck="false"><button class="top-bar-search-clear" type="button" aria-label="Clear search" data-tip="Clear"><i data-icon="xmark" data-size="14"></i></button><span class="top-bar-search-keys" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd><kbd data-focused>esc</kbd></span></label>
+      <span class="avatar" data-color="3" role="img" aria-label="Dana Okafor">DO</span>
+    </header>
+
+    <header class="page-header" style="position:static;padding-inline:0;border:0;background:none">
+      <h1>Job list</h1>
+      <div class="page-header-actions"><button type="button" class="button" data-variant="ghost">Export</button><button type="button" class="button">Create job</button></div>
+    </header>
+
+### Avatar
+
+A person or a company as their initials in a circle, on one of eight colours that all pass AA with white. It appears only where the thing is a person or company.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/avatar.html
+
+    <span class="avatar" data-color="1" role="img" aria-label="Hana Morales">HM</span>
+    <span class="avatar" data-color="2" role="img" aria-label="Mykola Khvylovy">MK</span>
+    <span class="avatar" data-color="3" role="img" aria-label="Dana Okafor">DO</span>
+    <span class="avatar" data-color="6" role="img" aria-label="Lakeside Drywall">LD</span>
+    <span class="avatar" data-color="7" role="img" aria-label="Taylor Calloway">TC</span>
+
+    <span class="avatar" data-color="1">HM</span><span class="avatar" data-color="2">MK</span><span class="avatar" data-color="3">DC</span><span class="avatar" data-color="4">LK</span><span class="avatar" data-color="5">AH</span><span class="avatar" data-color="6">VS</span><span class="avatar" data-color="7">GO</span><span class="avatar" data-color="8">LL</span>
+
+### Badge
+
+A small, static label: a job's status from its own token set, a feedback tone for anything else, or a count. The word is the cue; colour backs it up.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/badge.html
+
+    <span class="badge" data-status="booked">Booked</span>
+    <span class="badge" data-status="pending">Pending</span>
+    <span class="badge" data-tone="success">Paid</span>
+    <span class="badge" data-tone="danger">Overdue</span>
+    <span class="badge" data-status="in-progress" data-mark="three">In progress</span>
+    <span class="badge" data-count>5</span>
+
+    <span class="badge" data-status="lead">Lead</span>
+    <span class="badge" data-status="draft">Draft</span>
+    <span class="badge" data-status="pending">Pending</span>
+    <span class="badge" data-status="booked">Booked</span>
+    <span class="badge" data-status="in-progress">In progress</span>
+    <span class="badge" data-status="active">Active</span>
+    <span class="badge" data-status="outstanding">Outstanding</span>
+
+### Button
+
+One button, named by its role: primary for the main action, brand for the step that moves a job forward, secondary for the rest, ghost in toolbars and rows, danger for what can't be undone.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/button.html
+
+    <button class="button">Create job</button>
+    <button class="button" data-variant="brand">Preview and send</button>
+    <button class="button" data-variant="secondary">Customize</button>
+    <button class="button" data-variant="ghost">View all tasks</button>
+    <button class="button" data-variant="ghost" data-tone="danger">Delete</button>
+
+    <div class="cluster"><button class="button" data-variant="secondary" data-size="sm">Today</button><button class="button" data-variant="secondary" data-size="sm"><i data-icon="calendar" data-size="16"></i><span class="button-value">Last 90 days</span></button><span class="text-caption">On the page</span></div>
+    <section class="card"><div class="card-body cluster"><button class="button" data-variant="secondary" data-size="sm">Today</button><button class="button" data-variant="secondary" data-size="sm"><i data-icon="calendar" data-size="16"></i><span class="button-value">Last 90 days</span></button><span class="text-caption">On a card</span></div></section>
+
+### Calendar and date range
+
+A month to click or arrow through, and the date range picker built on it: presets first, From and To that take typing, two months for the rest. It's how a list filters by its date.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/calendar.html
+
+    <button type="button" class="button date-range-button" data-variant="secondary" data-size="sm" aria-haspopup="dialog" aria-expanded="false"><i data-icon="calendar" data-size="16"></i><span class="button-value date-range-label">All time</span></button>
+    <button type="button" class="button date-range-button" data-variant="secondary" data-size="sm" data-active aria-haspopup="dialog" aria-expanded="false"><i data-icon="calendar" data-size="16"></i><span class="button-value date-range-label"><span class="date-range-field">Created · </span>Last 30 days</span></button>
+    <button type="button" class="button date-range-button" data-variant="secondary" data-size="sm" data-active aria-haspopup="dialog" aria-expanded="false"><i data-icon="calendar" data-size="16"></i><span class="button-value date-range-label"><span class="date-range-field">Created · </span>Sep 8 – Oct 3, 2026</span></button>
+    <button type="button" class="button date-range-button" data-variant="secondary" data-size="sm" data-active aria-haspopup="dialog" aria-expanded="false"><i data-icon="calendar" data-size="16"></i><span class="button-value date-range-label"><span class="date-range-field">Created · </span>Until Jul 9, 2026</span></button>
+
+### Card
+
+The surface things sit on: an optional header, a body, 16px corners and a quiet raised body. A linked card opens what it's about from anywhere on it.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/card.html
+
+    <section class="card"><header class="card-header"><h3>Recommended actions</h3><button class="button" data-variant="ghost" data-size="sm">Go to pipeline</button></header><div class="card-body text-secondary">Three estimates are waiting on a reply.</div></section>
+    <section class="card"><header class="card-header"><h3><a class="card-link" href="#">Garage drywall</a></h3></header><div class="card-body text-secondary">Booked · $12,400</div></section>
+
+    <section class="card"><header class="card-header"><h3><a class="card-link" href="#">General company settings</a></h3></header><div class="card-body text-secondary">Name, address, logo and tax numbers.</div></section>
+    <section class="card" data-state="focus"><header class="card-header"><h3><a class="card-link" href="#">Roof and kitchen refresh</a></h3></header><div class="card-body text-secondary">Pending · $38,950</div></section>
+
+### Filter chip
+
+One filter of a list, once it's set: the field, its value and a remove, solid in the toolbar's second row. Add filter adds the rest; Clear all takes them all away.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/chip.html
+
+    <div class="list-chips" style="padding:0">
+      <p class="result-count"><strong>12</strong> of 133 jobs</p>
+      <div class="filters">
+        <span class="chip" data-active><button type="button" class="chip-main" aria-haspopup="dialog" aria-expanded="false" aria-label="Status: Pending, Booked. Change filter"><span class="chip-field">Status:</span><span class="chip-value">Pending, Booked</span></button><button type="button" class="chip-remove" aria-label="Remove status filter" data-tip="Remove filter"><i data-icon="xmark" data-size="14"></i></button></span>
+        <span class="chip" data-active><button type="button" class="chip-main" aria-haspopup="dialog" aria-expanded="false" aria-label="Owner: Marco Ruiz. Change filter"><span class="chip-field">Owner:</span><span class="chip-value">Marco Ruiz</span></button><button type="button" class="chip-remove" aria-label="Remove owner filter" data-tip="Remove filter"><i data-icon="xmark" data-size="14"></i></button></span>
+        <button type="button" class="button" data-variant="ghost" data-size="sm">Clear all</button>
+      </div>
+    </div>
+
+### Checkbox, radio, toggle
+
+The browser's own inputs, restyled: keyboard, forms and screen readers work with no script. One “on” colour for every box and dot, and the label is the hit area.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/choice.html
+
+    <label class="choice"><input type="checkbox" class="checkbox" checked> Email the customer when the estimate is approved</label>
+    <fieldset class="stack" style="border:0;padding:0;margin:0;gap:var(--space-1)">
+      <legend class="field-label" style="margin-block-end:var(--space-2)">Template search mode</legend>
+      <label class="choice"><input type="radio" class="radio" name="ch-lead" checked> Always build from scratch</label>
+      <label class="choice"><input type="radio" class="radio" name="ch-lead"> Search existing templates first</label>
+    </fieldset>
+    <label class="choice"><input type="checkbox" role="switch" class="toggle" checked> Show getting started in navigation</label>
+
+    <label class="choice"><input type="checkbox" class="checkbox"> Lakeside Drywall</label>
+    <label class="choice"><input type="checkbox" class="checkbox" checked> Include materials</label>
+    <label class="choice"><input type="checkbox" class="checkbox" disabled> Sync with QuickBooks</label>
+
+### Combobox
+
+Type to find a value in a long list, in the field itself: a client, a trade, the crew. The list narrows as you type, nothing matching offers to add one, several values sit as chips, and on phones the field opens the picker sheet.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/combobox.html
+
+    <div class="field"><label class="field-label" for="cbd-client">Client</label><div class="combobox"><input class="input" id="cbd-client" role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" value="Marco Ruiz"></div></div>
+    <div class="field"><label class="field-label" for="cbd-crew">Crew</label><div class="combobox" data-multiple><span class="combobox-chip"><span>Ana Okafor</span><button type="button" aria-label="Remove Ana Okafor" data-tip="Remove"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></span><button type="button" class="combobox-more" aria-label="2 more: Hiro Nakamura, Lena Kowalski" data-tip="Hiro Nakamura, Lena Kowalski">+2</button><input class="input" id="cbd-crew" role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off"></div></div>
+
+### Data table
+
+Bolster's lists as a real table: each row's name is a link over the whole row, a checkbox selects it, headers sort, numbers sit right. On a list page it lives in the table card; on phones each row becomes an item with four corners.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/data-table.html
+
+    <section class="card list-panel" style="max-inline-size:32rem"><div class="table-wrap"><table class="data-table">
+      <thead><tr><th data-primary>Vendor order</th><th>Contains</th></tr></thead>
+      <tbody>
+        <tr><td data-primary><div class="cell"><div class="cell-main"><div><a class="data-table-link" href="#">ABC Supply</a><div class="cell-sub">VEN-1132 · Blown-in insulation</div></div></div></div></td><td><div class="cell"><span class="cell-kinds" role="img" aria-label="Labor and materials" data-tip="Labor and materials"><i data-icon="hard-hat" data-size="14"></i><i data-icon="box" data-size="14"></i></span></div></td></tr>
+        <tr><td data-primary><div class="cell"><div class="cell-main"><div><a class="data-table-link" href="#">Lowe's</a><div class="cell-sub">VEN-1131 · Spray foam</div></div></div></div></td><td><div class="cell"><span class="cell-kinds" role="img" aria-label="Materials" data-tip="Materials"><i data-icon="box" data-size="14"></i></span></div></td></tr>
+      </tbody>
+    </table></div></section>
+
+    <section class="card list-panel"><div class="table-wrap"><table class="data-table">
+      <thead><tr><th data-primary>Job</th><th style="inline-size:7.5rem" data-numeric>Total</th></tr></thead>
+      <tbody>
+        <tr class="group-row"><td colspan="2"><div class="group-head"><button type="button" class="group-toggle" aria-expanded="true"><i data-icon="chevron-down" data-size="16"></i><span class="badge" data-status="pending">Pending</span></button><span class="group-meta">2 jobs · $46,350.00</span></div></td></tr>
+        <tr><td data-primary><div class="cell"><div class="cell-main"><div><a class="data-table-link" href="#">Mykola Khvylovy · Roof and kitchen refresh</a><div class="cell-sub">18 Lakeview Rd, Maple Grove</div></div></div></div></td><td data-numeric><div class="cell">$38,950.00</div></td></tr>
+        <tr><td data-primary><div class="cell"><div class="cell-main"><div><a class="data-table-link" href="#">Alex Galloway · Fire-rated walls</a><div class="cell-sub">650 Orchard Ln, Cedar Falls</div></div></div></div></td><td data-numeric><div class="cell">$7,400.00</div></td></tr>
+        <tr class="group-row"><td colspan="2"><div class="group-head"><button type="button" class="group-toggle" aria-expanded="false"><i data-icon="chevron-down" data-size="16"></i><span class="badge" data-status="booked">Booked</span></button><span class="group-meta">3 jobs · $27,150.00</span></div></td></tr>
+      </tbody>
+    </table></div></section>
+
+### Dialog
+
+The platform's own dialog, in three variants: centred for confirmations and forms, a sheet for long pickers, and the workspace for a window with its own navigation (Settings, a job). Focus goes back where it came from.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/dialog.html
+
+    <div class="dialog" data-size="sm" open role="dialog" aria-labelledby="dlg-lead-t" aria-describedby="dlg-lead-d" style="position:static;margin:0;max-inline-size:100%">
+      <header class="dialog-header"><h2 id='dlg-lead-t'>Archive this job?</h2></header>
+      <div class="dialog-body"><p id="dlg-lead-d">Garage drywall moves out of your pipeline. You can restore it from Archived.</p></div>
+      <footer class="dialog-footer"><button type="button" class="button" data-variant="ghost">Keep job</button><button type="button" class="button" data-variant="danger">Archive job</button></footer>
+    </div>
+
+    <div class="dialog" data-variant="sheet" open role="dialog" aria-labelledby="dlg-sheet-t" style="position:static;margin:0;max-inline-size:100%">
+      <div class="dialog-handle" aria-hidden="true"></div>
+      <header class="dialog-header"><h2 id='dlg-sheet-t'>Company type</h2><button type="button" class="button" data-variant="ghost" data-icon-only aria-label="Close" data-tip="Close"><i data-icon="xmark" data-size="18" data-optical></i></button></header>
+      <div class="dialog-body">
+        <div class="field" style="margin-block-end:var(--space-4)"><label class="field-label visually-hidden" for="dlg-sheet-find">Search types</label><input class="input" id="dlg-sheet-find" type="search" placeholder="Search types"></div>
+        <fieldset class="stack" style="border:0;padding:0;margin:0">
+          <legend class="visually-hidden">Company type</legend>
+          <label class="choice"><input type="radio" class="radio" name="dlg-ct"> Appliance installer</label>
+          <label class="choice"><input type="radio" class="radio" name="dlg-ct" checked> Drywall and insulation</label>
+          <label class="choice"><input type="radio" class="radio" name="dlg-ct"> Flooring</label>
+        </fieldset>
+      </div>
+      <footer class="dialog-footer"><button type="button" class="button" data-variant="secondary">Add a new type</button><button type="button" class="button">Done</button></footer>
+    </div>
+
+### Field
+
+One frame for text inputs, text areas, native selects, money and numbers: a label above, the control, a helper below that turns into the error. Phones, emails, postal codes and numbers are tidied when the field is left, by the company's country.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/field.html
+
+    <div class="field"><label class="field-label" for="fl-company">Company name</label><input class="input" id="fl-company" value="Lakeside Drywall" aria-describedby="fl-company-help"><p class="field-helper" id="fl-company-help">Shown on proposals</p></div>
+    <div class="field"><label class="field-label" for="fl-type">Company type</label><div class="select"><select class="input" id="fl-type"><option>Drywall and insulation</option><option>General contractor</option><option>Flooring</option></select></div></div>
+    <div class="field"><label class="field-label" for="fl-price">Unit price</label><div class="input-group"><span class="input-adornment">$</span><input class="input" id="fl-price" data-numeric inputmode="decimal" value="1,009.10"><span class="input-adornment">per sq ft</span></div></div>
+
+    <div class="field"><label class="field-label" for="fl-k1">Job name</label><input class="input" id="fl-k1" value="Garage drywall"></div>
+    <div class="field"><label class="field-label" for="fl-k2">Company type</label><div class="select"><select class="input" id="fl-k2"><option value="">Choose a type</option><option>Drywall and insulation</option><option>General contractor</option></select></div></div>
+    <div class="field"><label class="field-label" for="fl-k3">Estimate total</label><div class="input-group"><span class="input-adornment">$</span><input class="input" id="fl-k3" data-numeric inputmode="decimal" value="12,400.00"></div></div>
+    <div class="field"><label class="field-label" for="fl-k4">Area</label><div class="input-group"><input class="input" id="fl-k4" data-numeric inputmode="decimal" value="640"><span class="input-adornment">sq ft</span></div></div>
+    <div class="field" style="grid-column:1/-1"><label class="field-label" for="fl-k5">Notes to customer</label><textarea class="input" id="fl-k5" rows="3">Price includes removal of existing drywall.</textarea></div>
+
+### Floating bar
+
+Bulk actions for the rows you've ticked: a dark capsule at the foot of the list with the count, three actions and More. On phones it takes the tab bar's place.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/floating-bar.html
+
+    <div class="floating-bar" role="toolbar" aria-label="Bulk actions for 3 selected" style="position:static;margin:0"><button type="button" class="floating-bar-count" aria-label="Clear selection (3 selected)"><i data-icon="xmark" data-size="12"></i><span>3 selected</span></button><button type="button" class="floating-bar-link">Select all 132</button><span class="floating-bar-sep" aria-hidden="true"></span><span class="floating-bar-actions"><button type="button" class="button" data-variant="ghost" data-size="sm" aria-haspopup="menu"><i data-icon="status" data-size="14"></i><span class="floating-bar-label">Change status</span><span class="floating-bar-chev" aria-hidden="true"><i data-icon="chevron-down" data-size="14"></i></span></button><button type="button" class="button" data-variant="ghost" data-size="sm"><i data-icon="archive" data-size="14"></i><span class="floating-bar-label">Archive</span></button></span><span class="floating-bar-sep" aria-hidden="true"></span><button type="button" class="button" data-variant="ghost" data-size="sm" data-tone="danger"><i data-icon="trash" data-size="14"></i><span class="floating-bar-label">Delete</span></button></div>
+
+    <div class="floating-bar" role="toolbar" aria-label="Bulk actions for 132 selected" style="position:static;margin:0"><button type="button" class="floating-bar-count" aria-label="Clear selection (All 132 selected)"><i data-icon="xmark" data-size="12"></i><span>All 132 selected</span></button><span class="floating-bar-sep" aria-hidden="true"></span><span class="floating-bar-actions"><button type="button" class="button" data-variant="ghost" data-size="sm" aria-haspopup="menu"><i data-icon="status" data-size="14"></i><span class="floating-bar-label">Change status</span><span class="floating-bar-chev" aria-hidden="true"><i data-icon="chevron-down" data-size="14"></i></span></button><button type="button" class="button" data-variant="ghost" data-size="sm" aria-haspopup="menu"><span class="floating-bar-more-icon" aria-hidden="true"><i data-icon="ellipsis" data-size="20"></i></span><span class="floating-bar-label">More</span><span class="floating-bar-chev" aria-hidden="true"><i data-icon="chevron-down" data-size="14"></i></span></button></span></div>
+
+### Loading screen
+
+While the app first loads, one of sixteen drawings from the trades, picked at random, with a line from its trade under it. Ready (D90), with room for edits later.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/loader.html
+
+
+### Menu
+
+A short list of actions or one-of settings behind a button. A native popover: Escape, a click outside and the top layer come from the platform. A row can open a menu of its own, beside it on a desktop and drilled into on a phone.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/menu.html
+
+    <button type="button" class="button" data-variant="ghost" data-size="sm" data-icon-only aria-label="Job actions" aria-haspopup="menu" aria-expanded="true" data-tip="Job actions"><i data-icon="ellipsis" data-size="16"></i></button>
+    <div class="menu" role="menu" aria-label="Job actions" data-state="open">
+      <button type="button" class="menu-item" role="menuitem"><span class="menu-icon"><i data-icon="expand" data-size="14"></i></span>Open</button>
+      <button type="button" class="menu-item" role="menuitem"><span class="menu-icon"><i data-icon="pen" data-size="14"></i></span>Edit</button>
+      <button type="button" class="menu-item" role="menuitem"><span class="menu-icon"><i data-icon="copy" data-size="14"></i></span>Duplicate</button>
+      <hr class="menu-separator">
+      <button type="button" class="menu-item" role="menuitem" data-tone="danger"><span class="menu-icon"><i data-icon="trash" data-size="14"></i></span>Delete</button>
+    </div>
+
+    <div class="menu" role="menu" aria-label="Company" data-state="open">
+      <button type="button" class="menu-item" role="menuitem">Switch company</button>
+      <button type="button" class="menu-item" role="menuitem" data-state="hover">Company settings</button>
+      <button type="button" class="menu-item" role="menuitem" disabled>Merge companies</button>
+      <hr class="menu-separator">
+      <button type="button" class="menu-item" role="menuitem" data-tone="danger">Log out</button>
+    </div>
+    <div class="menu" role="menu" aria-label="Theme" data-state="open">
+      <button type="button" class="menu-item" role="menuitemradio" aria-checked="false">Auto</button>
+      <button type="button" class="menu-item" role="menuitemradio" aria-checked="true">Light</button>
+      <button type="button" class="menu-item" role="menuitemradio" aria-checked="false">Dark</button>
+    </div>
+
+### Popover
+
+A small panel that opens under the control that asked for it: a filter's options, display settings, a row's actions. On phones every popover is a bottom sheet.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/popover.html
+
+    <div class="pop" role="dialog" aria-label="Filter by status" style="position:static;translate:none;max-block-size:none">
+      <div class="pop-head"><h3>Status</h3><button type="button" class="button" data-variant="ghost" data-size="sm">Clear</button></div>
+      <div class="pop-body" role="group" aria-label="Status">
+        <label class="option"><input type="checkbox" class="checkbox"><span class="option-label"><span class="badge" data-status="draft" data-mark="dashed">Draft</span></span><span class="option-count">14</span></label>
+        <label class="option"><input type="checkbox" class="checkbox" checked><span class="option-label"><span class="badge" data-status="pending" data-mark="quarter">Pending</span></span><span class="option-count">33</span></label>
+        <label class="option"><input type="checkbox" class="checkbox" checked><span class="option-label"><span class="badge" data-status="booked" data-mark="half">Booked</span></span><span class="option-count">31</span></label>
+        <label class="option"><input type="checkbox" class="checkbox"><span class="option-label"><span class="badge" data-status="in-progress" data-mark="three">In progress</span></span><span class="option-count">31</span></label>
+        <label class="option"><input type="checkbox" class="checkbox"><span class="option-label"><span class="badge" data-tone="danger" data-mark="slash">Declined</span></span><span class="option-count">23</span></label>
+      </div>
+    </div>
+
+    <div class="pop" role="dialog" aria-label="Filter by total" style="position:static;translate:none;max-block-size:none">
+      <div class="pop-head"><h3>Total</h3></div>
+      <form>
+        <div class="range">
+          <div class="field" data-size="sm"><label class="field-label" for="pop-min">Minimum</label><div class="input-group"><span class="input-adornment">$</span><input class="input" id="pop-min" inputmode="decimal" placeholder="Any" value="5,000"></div></div>
+          <div class="field" data-size="sm"><label class="field-label" for="pop-max">Maximum</label><div class="input-group"><span class="input-adornment">$</span><input class="input" id="pop-max" inputmode="decimal" placeholder="Any"></div></div>
+        </div>
+        <div class="pop-foot"><button type="button" class="button" data-size="sm">Apply</button></div>
+      </form>
+    </div>
+
+### Record panel
+
+One row's details without leaving the list: beside it on wide screens, a sheet from the side on narrower ones. Its next step comes first, then what happened, then everything it links to.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/record.html
+
+    <section class="card detail" aria-labelledby="rec-rel-t" style="position:static;max-block-size:none;inline-size:24rem;max-inline-size:100%">
+      <header class="detail-head"><h2 id='rec-rel-t'>ABC Supply · VEN-1132</h2><button type="button" class="button" data-variant="ghost" data-size="sm" data-icon-only aria-label="Close" data-tip="Close"><i data-icon="xmark" data-size="18" data-optical></i></button></header>
+      <div class="detail-scroll">
+        <div class="detail-section detail-related"><h3 id='rec-rel-related'>Related</h3><dl class="detail-fields">
+          <div><dt>Vendor</dt><dd><a href="#" class="detail-link"><span class="avatar" data-size="sm" data-color="4" aria-hidden="true">AS</span><span>ABC Supply</span></a></dd></div>
+          <div><dt>Job</dt><dd><a href="#" class="detail-link"><span>Garage drywall</span></a></dd></div>
+          <div><dt>Client</dt><dd><a href="#" class="detail-link"><span class="avatar" data-size="sm" data-color="6" aria-hidden="true">AF</span><span>Alex Ferreira</span></a></dd></div>
+        </dl></div>
+      </div>
+    </section>
+
+    <section class="card" style="inline-size:22rem;max-inline-size:100%;padding:var(--space-5)">
+      <ol class="activity" aria-label="Activity" style="margin:0">
+        <li data-line="solid"><span class="activity-dot mark" data-mark="quarter" style="--_dot:var(--color-status-pending-mark)"></span><div><p class="activity-what">Invoice 1042 sent</p><p class="activity-meta">Oct 6 · Dana Okafor</p></div></li>
+        <li data-line="solid"><span class="activity-dot" data-tone="bad"></span><div><p class="activity-what">Payment failed</p><p class="activity-meta">Oct 13</p></div></li>
+        <li data-line="solid"><span class="activity-dot"></span><div><p class="activity-what">Reminder sent</p><p class="activity-meta">Oct 14</p></div></li>
+        <li data-line="dashed"><span class="activity-dot" data-tone="good"></span><div><p class="activity-what">$12,400 paid</p><p class="activity-meta">Yesterday</p></div></li>
+        <li data-next data-line="none"><span class="activity-dot" data-next></span><div><p class="activity-what">Close the job</p><p class="activity-meta">Next step</p></div></li>
+      </ol>
+    </section>
+
+### Search field
+
+Bare in a toolbar, with a hover fill and the focus ring on the whole field; on the dark top bar, a lit well with ⌘K as keycaps; on a page's own toolbar, trying out, a button that grows into its field.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/search-field.html
+
+    <div class="list-bar" style="inline-size:100%;padding:0">
+      <button type="button" class="button add-filter" data-variant="secondary" data-size="sm" aria-haspopup="menu" data-tip="Add filter"><i data-icon="filter" data-size="16"></i><span>Add filter</span></button>
+      <label class="list-search"><i data-icon="search" data-size="16"></i><input type="search" aria-label="Search jobs" placeholder="Search" autocomplete="off"></label>
+      <button type="button" class="button date-range-button" data-variant="secondary" data-size="sm" aria-haspopup="dialog"><i data-icon="calendar" data-size="16"></i><span class="button-value">All time</span></button>
+      <span class="list-bar-sep" aria-hidden="true"></span>
+      <button type="button" class="button" data-variant="ghost" data-size="sm" data-icon-only aria-label="Display settings" data-tip="Display settings"><i data-icon="display-settings" data-size="16"></i></button>
+    </div>
+
+    <div style="display:flex;inline-size:100%"><label class="top-bar-search"><i data-icon="search" data-size="16"></i><input type="search" placeholder="Search" aria-label="Search Bolster" autocomplete="off" spellcheck="false"><button class="top-bar-search-clear" type="button" aria-label="Clear search" data-tip="Clear"><i data-icon="xmark" data-size="14"></i></button><span class="top-bar-search-keys" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd><kbd data-focused>esc</kbd></span></label></div>
+    <div style="display:flex;inline-size:100%"><label class="top-bar-search"><i data-icon="search" data-size="16"></i><input type="search" value="Garage drywall" aria-label="Search Bolster, filled" autocomplete="off" spellcheck="false"><button class="top-bar-search-clear" type="button" aria-label="Clear search" data-tip="Clear"><i data-icon="xmark" data-size="14"></i></button><span class="top-bar-search-keys" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd><kbd data-focused>esc</kbd></span></label></div>
+
+### Segmented control
+
+Two to four options of which one is always picked: a view or a mode, switched in place. Native radios with a button's corners, so it sits level with the buttons beside it.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/segmented-control.html
+
+    <div class="segmented" role="radiogroup" aria-label="View">
+      <label class="segmented-option"><input type="radio" name="sg-lead" value="month" checked> Month</label>
+      <label class="segmented-option"><input type="radio" name="sg-lead" value="week"> Week</label>
+      <label class="segmented-option"><input type="radio" name="sg-lead" value="day"> Day</label>
+      <label class="segmented-option"><input type="radio" name="sg-lead" value="crew"> Crew</label>
+    </div>
+
+    <div class="cluster"><div class="segmented" role="radiogroup" aria-label="Margin type, small"><label class="segmented-option"><input type="radio" name="sg-s1" checked> Profit</label><label class="segmented-option"><input type="radio" name="sg-s1"> Markup</label></div><button class="button" data-variant="secondary" data-size="sm">Today</button><span class="text-caption">Small · 32, beside a small button</span></div>
+    <div class="cluster"><div class="segmented" data-size="md" role="radiogroup" aria-label="Estimate view"><label class="segmented-option"><input type="radio" name="sg-s2"> List</label><label class="segmented-option"><input type="radio" name="sg-s2" checked> Sheet</label><label class="segmented-option"><input type="radio" name="sg-s2"> Cards</label></div><button class="button" data-variant="secondary">Customize</button><span class="text-caption">Medium · 40</span></div>
+
+### Empty, loading and error
+
+What a part shows besides its content: skeletons in its shape while it loads, never a flash, a state when there's nothing yet or nothing matches, and a banner when it failed. Each sits where the content will be, so the page keeps its shape.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/states.html
+
+    <section class="card list-panel"><div class="state"><span class="state-icon"><i data-icon="search" data-size="24"></i></span><h3>No jobs match</h3><p>Nothing matches Status: Declined, search “skim”. Remove a filter or try a different search.</p><div class="state-actions"><button class="button" data-variant="secondary">Clear all filters</button><button class="button" data-variant="secondary">Clear search</button></div></div></section>
+
+    <section class="card list-panel"><div class="state"><span class="state-icon"><i data-icon="inbox" data-size="24"></i></span><h3>No jobs yet</h3><p>Jobs you create or import show up here, with totals and filters.</p><div class="state-actions"><button class="button">Create job</button><button class="button" data-variant="secondary">Import from a spreadsheet</button></div></div></section>
+
+### Summary cards
+
+A row of cards above a list: its KPIs, or every status of its lifecycle. A card is a button that filters the list; at most one insight card adds a figure people act on.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/summary-cards.html
+
+    <div class="slice-row" data-no-insight role="group" aria-label="Filter by status">
+      <button class="slice" type="button" aria-pressed="false"><span class="slice-head"><span class="slice-label">All jobs</span><span class="slice-count">132</span></span><span class="slice-value">$1,284,906</span></button>
+      <button class="slice" type="button" aria-pressed="true"><span class="slice-head"><span class="slice-label"><span class="mark" data-mark="quarter" style="--_dot:var(--color-status-pending-mark)"></span>Pending</span><span class="slice-count">33</span></span><span class="slice-value">$318,420</span></button>
+      <button class="slice" type="button" aria-pressed="false"><span class="slice-head"><span class="slice-label"><span class="mark" data-mark="half" style="--_dot:var(--color-status-booked-dot)"></span>Booked</span><span class="slice-count">31</span></span><span class="slice-value">$402,115</span></button>
+      <button class="slice" type="button" aria-pressed="false" data-empty><span class="slice-head"><span class="slice-label"><span class="mark" data-mark="three" style="--_dot:var(--color-status-in-progress-mark)"></span>In progress</span><span class="slice-count">0</span></span><span class="slice-value">$0</span></button>
+    </div>
+
+    <div class="slice-row" data-no-insight role="group" aria-label="Filter by status">
+      <button class="slice" type="button" aria-pressed="false"><span class="slice-head"><span class="slice-label">All vendor orders</span><span class="slice-count">48</span></span><span class="slice-value">$96,210</span></button>
+      <button class="slice" type="button" aria-pressed="false"><span class="slice-head"><span class="slice-label"><span class="dot" style="--_dot:var(--color-status-draft-dot)"></span>Not sent</span><span class="slice-count">6</span></span><span class="slice-value">$11,940</span></button>
+      <button class="slice" type="button" aria-pressed="false"><span class="slice-head"><span class="slice-label"><span class="dot" style="--_dot:var(--color-status-pending-dot)"></span>Awaiting approval</span><span class="slice-count">4</span></span><span class="slice-value">$8,300</span></button>
+    </div>
+
+### Tabs
+
+Panels of one page, one at a time: a job's Overview, Estimate and Takeoff. Tabs change what's shown, never what's saved; the arrow keys move between them.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/tabs.html
+
+    <div class="tabs" role="tablist" aria-label="Job sections">
+      <button type="button" class="tab" role="tab" id="tb-t1" aria-controls="tb-p1" aria-selected="true">Overview</button>
+      <button type="button" class="tab" role="tab" id="tb-t2" aria-controls="tb-p2" aria-selected="false" tabindex="-1">Estimate <span class="badge" data-count>5</span></button>
+      <button type="button" class="tab" role="tab" id="tb-t3" aria-controls="tb-p3" aria-selected="false" tabindex="-1">Takeoff</button>
+      <button type="button" class="tab" role="tab" id="tb-t4" aria-controls="tb-p4" aria-selected="false" tabindex="-1">Proposal</button>
+    </div>
+    <div role="tabpanel" id="tb-p1" aria-labelledby="tb-t1" style="padding-block-start:var(--space-4)"><p class="text-secondary">Garage drywall · Lakeside Drywall · $12,400</p></div>
+
+    <div class="tabs" role="tablist" aria-label="Example tabs" style="inline-size:100%"><button type="button" class="tab" role="tab" aria-selected="true" tabindex="0">Default · 40</button><button type="button" class="tab" role="tab" aria-selected="false" tabindex="-1">Invoices</button><button type="button" class="tab" role="tab" aria-selected="false" tabindex="-1">Payments</button></div>
+    <div class="tabs" data-size="md" role="tablist" aria-label="Example tabs" style="inline-size:100%"><button type="button" class="tab" role="tab" aria-selected="true" tabindex="0">Medium · 48</button><button type="button" class="tab" role="tab" aria-selected="false" tabindex="-1">Invoices</button><button type="button" class="tab" role="tab" aria-selected="false" tabindex="-1">Payments</button></div>
+
+### Thumbnail
+
+A photo of a thing, such as a catalog item, in a rounded square. Where there's no photo, or it hasn't loaded, a placeholder holds its place.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/thumbnail.html
+
+    <span class="thumb" data-size="sm"><i data-icon="image" data-size="16"></i><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Drywall.jpg/120px-Drywall.jpg" alt="" loading="lazy" onerror="this.remove()"></span>
+    <span class="thumb"><i data-icon="image" data-size="16"></i><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Drywall.jpg/120px-Drywall.jpg" alt="" loading="lazy" onerror="this.remove()"></span>
+    <span class="thumb" data-size="lg"><i data-icon="image" data-size="16"></i><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Drywall.jpg/120px-Drywall.jpg" alt="" loading="lazy" onerror="this.remove()"></span>
+    <span class="thumb" data-size="lg"><i data-icon="image" data-size="16"></i></span>
+
+    <span class="thumb" data-size="sm"><i data-icon="image" data-size="16"></i></span>
+    <span class="thumb"><i data-icon="image" data-size="16"></i></span>
+    <span class="thumb" data-size="lg"><i data-icon="image" data-size="16"></i></span>
+    <span class="text-caption">24 · 40 · 64</span>
+
+### Toast
+
+Short feedback on an action someone just took, in one live region at the page's corner. Success and info leave on their own; errors stay until dismissed.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/toast.html
+
+    <div class="toast" data-tone="success" role="status"><span class="toast-message">Proposal sent to Mykola Khvylovy</span><button class="toast-action">Undo</button><button class="toast-close" aria-label="Dismiss" data-tip="Dismiss"><i data-icon="xmark" data-size="16"></i></button></div>
+    <div class="toast" data-tone="danger" role="alert"><span class="toast-message">That job is private. Ask its owner to share it.</span><button class="toast-close" aria-label="Dismiss" data-tip="Dismiss"><i data-icon="xmark" data-size="16"></i></button></div>
+
+    <div class="toast" data-tone="success" role="status"><span class="toast-message">Invoice 1042 marked paid</span><button class="toast-close" aria-label="Dismiss" data-tip="Dismiss"><i data-icon="xmark" data-size="16"></i></button></div>
+    <div class="toast" data-tone="info" role="status"><span class="toast-message">Product update available. Refresh to get it.</span><button class="toast-close" aria-label="Dismiss" data-tip="Dismiss"><i data-icon="xmark" data-size="16"></i></button></div>
+    <div class="toast" data-tone="warning" role="status"><span class="toast-message">Two items have no price yet</span><button class="toast-close" aria-label="Dismiss" data-tip="Dismiss"><i data-icon="xmark" data-size="16"></i></button></div>
+    <div class="toast" data-tone="danger" role="alert"><span class="toast-message">Garage drywall couldn't be archived. Try again.</span><button class="toast-close" aria-label="Dismiss" data-tip="Dismiss"><i data-icon="xmark" data-size="16"></i></button></div>
+
+### Toolbar
+
+The row over a list or a board that finds and narrows it: Add filter, search, the dates, display settings, a rule between the groups, and the applied filters as chips on a row below.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/toolbar.html
+
+    <div class="list-toolbar" role="search" aria-label="Search and filter" style="position:static;background:none;border:0">
+      <div class="list-bar" data-search="button">
+        <button type="button" class="button add-filter" data-variant="ghost" data-size="sm" data-icon-only aria-haspopup="dialog" aria-expanded="false" aria-label="Add filter" data-tip="Add filter"><i data-icon="filter" data-size="16"></i></button>
+        <span class="list-bar-sep" aria-hidden="true"></span>
+        <p class="result-count">26 open tasks</p>
+        <label class="list-search"><i data-icon="search" data-size="16"></i><input type="search" id="tb-page-search" aria-label="Search tasks" placeholder="Search"></label>
+        <button type="button" class="button list-search-open" data-variant="ghost" data-size="sm" data-icon-only aria-label="Search" aria-controls="tb-page-search" aria-expanded="false" data-tip="Search"><i data-icon="search" data-size="16"></i></button>
+        <span class="list-bar-sep" aria-hidden="true"></span>
+        <button type="button" class="button" data-variant="ghost" data-size="sm" data-icon-only aria-haspopup="menu" aria-expanded="false" aria-label="Display settings" data-tip="Display settings"><i data-icon="display-settings" data-size="16"></i></button>
+      </div>
+    </div>
+
+### Tooltip
+
+A short label that names a control or an icon, on hover and keyboard focus. Every icon that stands without a label has one, drawn from data-tip.
+Docs: https://mumble-jam.github.io/bolster-list-concept/docs/components/tooltip.html
+
+    <button class="button" data-variant="ghost" data-size="sm" data-icon-only aria-label="More actions" data-tip="More actions"><i data-icon="ellipsis" data-size="16"></i></button>
+    <button class="button" data-variant="ghost" data-size="sm" data-icon-only aria-label="Refresh" data-tip="Refresh"><i data-icon="refresh-cw" data-size="16"></i></button>
+    <button class="button" data-variant="secondary" data-size="sm" data-icon-only aria-label="Display settings" data-tip="Display settings"><i data-icon="display-settings" data-size="16"></i></button>
+    <span class="cell-kinds" role="img" aria-label="Labor and materials" data-tip="Labor and materials"><i data-icon="hard-hat" data-size="14"></i><i data-icon="box" data-size="14"></i></span>
+
+    <span role="img" aria-label="Labor $4,653, Materials $6,503, Subcontracted $9,691" data-tip="Labor $4,653 · Materials $6,503 · Subcontracted $9,691" style="display:inline-block;inline-size:10rem;padding-block:var(--space-2)"><template data-tip-html><dl class="tip-key"><div style="--_dot:var(--color-action-accent)"><dt>Labor</dt><dd>$4,653</dd></div><div style="--_dot:var(--color-status-pending-dot)"><dt>Materials</dt><dd>$6,503</dd></div><div style="--_dot:var(--color-status-booked-dot)"><dt>Subcontracted</dt><dd>$9,691</dd></div></dl></template><span class="split-bar"><span style="flex:4653;background:var(--color-action-accent)"></span><span style="flex:6503;background:var(--color-status-pending-dot)"></span><span style="flex:9691;background:var(--color-status-booked-dot)"></span></span></span>

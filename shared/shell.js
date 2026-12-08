@@ -1,7 +1,8 @@
-// Bolster app shell for concepts: top bar, one sidebar with every section (the ones with pages as
-// accordions), an icon rail when it's hidden, and Settings as a full-screen window (trying out, D88);
-// the live product's sections and labels (read from next.bolsterbuilt.com, Oct 2026). On phones the
-// top bar is a footer, and its menu button opens the same sidebar.
+// Bolster app shell for concepts: top bar, and on desktop Bolster's own two layers (D158): the icon rail, which
+// opens over the page as you point at it and can be pinned, and the section sidebar with the section's pages,
+// which Hide menu in the page header slides away; the live product's sections and labels (read from
+// next.bolsterbuilt.com, Oct and Dec 2026). Under 1024 one floating menu button opens one menu with every
+// section (D88's, unchanged), and Settings there is a full-screen window.
 // Usage, in a page that has <div class="app-shell"><main class="app-main">…</main></div>:
 //   BolsterShell.mount({ current: "job-list", links: { "job-list": "#jobs" } });
 //   BolsterShell.setCurrent("invoices");
@@ -109,7 +110,7 @@ window.BolsterShell = (() => {
   function topBar() {
     return `<header class="top-bar bs-top">
       <button class="bs-icon-btn bs-hamburger" type="button" data-toggle-sidebar aria-label="Open menu" data-tip="Menu">${chrome("menu")}</button>
-      <div class="bs-logo"><a class="bs-logo-link" href="#" data-not-built="home" aria-label="Bolster home" data-tip="Home">${LOGO}</a>${pinButton()}</div>
+      <div class="bs-logo"><a class="bs-logo-link" href="#" data-not-built="home" aria-label="Bolster home" data-tip="Home">${LOGO}</a></div>
       <button class="bs-company" type="button" popovertarget="bs-company-menu" aria-haspopup="menu">${esc(COMPANY)}${chrome("chevron-down", 16)}</button>
       <div class="menu" id="bs-company-menu" popover role="menu" aria-label="Company">
         <button class="menu-item" role="menuitem" data-not-built="switch-company">${icon("arrow-left-right", 16)}Switch company</button>
@@ -168,7 +169,8 @@ window.BolsterShell = (() => {
       const bx = (u) => 3 * (1 - u) ** 2 * u * x1 + 3 * (1 - u) * u ** 2 * x2 + u ** 3, by = (u) => 3 * (1 - u) ** 2 * u * y1 + 3 * (1 - u) * u ** 2 * y2 + u ** 3;
       let lo = 0, hi = 1, u = t; for (let i = 0; i < 24; i++) { u = (lo + hi) / 2; if (bx(u) < t) lo = u; else hi = u; } return by(u);
     };
-    const open = () => !shell.hasAttribute("data-sidebar-hidden") || rail.hasAttribute("data-expanded");
+    // the wordmark while the rail is open, over the page or pinned (D158); the mark while it's shut
+    const open = () => shell.hasAttribute("data-rail-pinned") || rail.hasAttribute("data-expanded");
     let e = open() ? 1 : 0, to = e, raf;
     draw(e);
     let held = false;
@@ -182,7 +184,7 @@ window.BolsterShell = (() => {
       raf = requestAnimationFrame(tick);
     };
     const watch = new MutationObserver(go);
-    watch.observe(shell, { attributes: true, attributeFilter: ["data-sidebar-hidden"] });
+    watch.observe(shell, { attributes: true, attributeFilter: ["data-rail-pinned"] });
     watch.observe(rail, { attributes: true, attributeFilter: ["data-expanded"] });
     // measured late: draw again once it can be (the top bar shows from 1024 wide)
     addEventListener("resize", () => { if (!box) draw(e); });
@@ -193,18 +195,13 @@ window.BolsterShell = (() => {
   }
   const logo = { hold() {}, at() {} };
 
-  // the menu folds and unfolds from its own foot (D88), with the old pin's icon: Bolster's own, a panel with a
-  // chevron that points the way the menu will move
+  // Bolster's own panel-and-chevron icon, the chevron pointing the way the panel will go: Pin sidebar (the rail's
+  // foot), Hide menu (the page header) and the Settings window's own fold
   const foldIcon = (dir) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="18" y="18" width="476" height="476" rx="52"/><line x1="148" y1="18" x2="148" y2="494"/><path stroke-width="44" d="${dir === "in" ? "M362 168 L262 256 L362 344" : "M262 168 L362 256 L262 344"}"/></svg>`;
-  const FOLD_KEY = "bolster-concepts:menu-folded";
-  // the menu folds and stays open from the logo's cell (D92), at its far end, in line with the menu's rows: open,
-  // it folds the menu to the rail; folded, it shows as the rail opens under the pointer and keeps it open
-  const pinButton = () => `<button class="bs-pin" type="button" data-collapse-sidebar></button>`;
-  function syncPin() {
-    const b = shell?.querySelector(".bs-pin"); if (!b) return;
-    const folded = shell.hasAttribute("data-sidebar-hidden"), label = folded ? "Keep menu open" : "Collapse menu";
-    b.innerHTML = foldIcon(folded ? "out" : "in"); b.setAttribute("aria-label", label); b.dataset.tip = label;
-  }
+  // what this browser remembers (D158): the rail pinned open, the section sidebar hidden
+  const PIN_KEY = "bolster-concepts:rail-pinned", HIDE_KEY = "bolster-concepts:section-hidden";
+  const remember = (k, on) => { try { localStorage.setItem(k, on ? "1" : "0"); } catch {} };
+  const remembered = (k) => { try { return localStorage.getItem(k) === "1"; } catch { return false; } };
 
   // the top bar's search (D112): ⌘K (Ctrl+K off a Mac) or / from anywhere focuses it, its words chosen; Escape empties
   // it, then leaves it; Clear empties it and stays. Nothing searches yet in these concepts: Enter says so
@@ -227,195 +224,81 @@ window.BolsterShell = (() => {
     document.head.append(Object.assign(document.createElement("script"), { src: `${SHARED}search.js`, onload: () => window.BolsterSearch?.attach({ box, input, toast, links: opts.links, ic: (n, s) => icon(n, s) }) }));
   }
 
+  // The rail (D158, as Bolster's; D24, D25): every section as an icon, the one you're in lit; Messages, Files, Help
+  // and Settings at its foot, then a rule and Pin sidebar. A section with pages opens its first built page; Settings
+  // opens its pages in the section sidebar and leaves the page as it is, as Bolster's does
   function rail() {
     const item = (s) => s.id === "settings"
       ? `<button class="rail-item" type="button" data-open-settings data-section="${s.id}">${menuIcon(s.icon)}<span class="rail-label">${esc(s.label)}</span></button>`
-      : `<a class="rail-item" ${sectionHref(s)} data-section="${s.id}">${menuIcon(s.icon)}<span class="rail-label">${esc(s.label)}</span>${s.items ? `<span class="bs-rail-more" aria-hidden="true">${menuIcon("chevron-right", 12)}</span>` : ""}</a>`; // a chevron where a section has pages (D88)
-    // folded, the menu opens again from the rail's foot, and folds from its own (your calls, 23 Oct, as before D92); the
-    // menu over the page (data-rail="menu") does both from the logo's cell instead
-    return `<nav class="rail" aria-label="Main">${NAV.main.map(item).join("")}<span class="rail-spacer"></span>${NAV.bottom.map(item).join("")}<hr class="rail-separator bs-fold"><button class="rail-item bs-fold" type="button" data-collapse-sidebar aria-label="Expand menu">${foldIcon("out")}<span class="rail-label">Expand menu</span></button></nav>`;
+      : `<a class="rail-item" ${sectionHref(s)} data-section="${s.id}">${menuIcon(s.icon)}<span class="rail-label">${esc(s.label)}</span></a>`;
+    return `<nav class="rail" aria-label="Main">${NAV.main.map(item).join("")}<span class="rail-spacer"></span>${NAV.bottom.map(item).join("")}<hr class="rail-separator"><button class="rail-item bs-pin-rail" type="button" data-pin-rail aria-pressed="false">${foldIcon("out")}<span class="rail-label">Pin sidebar</span></button></nav>`;
   }
-  // How the folded rail opens (your call, 23 Oct): "pop", a section's pages in a popup beside it as you point at it, the
-  // rail staying as it is, as Shopify's. "menu", the menu itself over the page (D98), is the menu playground's alone now
-  // (its switch in the concept controls is gone, your call, 23 Oct); the key held a browser's old pick and is cleared
-  const RAIL_KEY = "bolster-concepts:rail";
-  const popMode = () => document.documentElement.dataset.rail !== "menu";
+  function syncPin() {
+    const b = shell?.querySelector("[data-pin-rail]"); if (!b) return;
+    const on = shell.hasAttribute("data-rail-pinned");
+    b.setAttribute("aria-pressed", on);
+    b.innerHTML = `${foldIcon(on ? "in" : "out")}<span class="rail-label">${on ? "Unpin sidebar" : "Pin sidebar"}</span>`;
+  }
 
-  // The rail widens over the page on hover, after a short pause so passing the mouse across it
-  // doesn't flash it open; keyboard focus opens it straight away. Pinned, it stays wide.
-  // Folded, pointing at it opens the menu itself over the page (your call, 22 Oct; D98): the same sections and
-  // accordions as the pinned menu, unfolding from the rail's width as the logo grows, in place of the section popup
-  // (D88). The keyboard still opens the rail's own labels, so focus never sits under the menu.
+  // The rail opens over the page as you point at it, after a short pause so a pointer passing across doesn't flash
+  // it, and shuts as the pointer leaves; the keyboard opens it straight away, Escape shuts it (I9). Pinned, it stays
+  // open in the layout. The logo's cell above it is the rail's: it widens with it, the mark growing into the
+  // wordmark (D91), and pointing at it opens the rail as pointing at the rail does
   function railBehaviour() {
-    const rail = shell.querySelector(".rail"), side = shell.querySelector(".sidebar");
-    const desktop = matchMedia("(min-width: 1024px)");
-    const hidden = () => shell.hasAttribute("data-sidebar-hidden") && desktop.matches;
+    const rail = shell.querySelector(".rail"), cell = shell.querySelector(".bs-logo");
     let timer;
-    const expand = (on, delay = 0, pointer = false) => {
-      if (on && popMode()) return; // the rail stays as it is: its sections' pages pop out beside it (fly, below)
+    const expand = (on, delay = 0) => {
       clearTimeout(timer);
-      timer = setTimeout(() => {
-        rail.toggleAttribute("data-expanded", on);
-        shell.toggleAttribute("data-menu-over", on && pointer && hidden());
-      }, delay);
+      timer = setTimeout(() => rail.toggleAttribute("data-expanded", on && !shell.hasAttribute("data-rail-pinned")), delay);
     };
-    // the logo's cell above it is the rail's too (D92), and the menu over the page is: the pointer goes between them
-    // without it closing, and the keyboard opens the rail on the way to the cell's button
-    const cell = shell.querySelector(".bs-logo");
-    const ours = (el) => rail.contains(el) || cell?.contains(el) || (shell.hasAttribute("data-menu-over") && side?.contains(el));
-    // a short pause before it opens, so a pointer passing across doesn't flash it; it closes at once (your values, 22 Oct;
-    // the playground's --menu-open-delay and --menu-close-delay)
-    rail.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") expand(true, tuned("--menu-open-delay", tuned("--delay-menu-open", 150)), true); });
-    rail.addEventListener("pointerleave", (e) => { if (!ours(e.relatedTarget)) expand(false, tuned("--menu-close-delay", 0)); });
-    side?.addEventListener("pointerenter", () => { if (shell.hasAttribute("data-menu-over")) clearTimeout(timer); });
-    side?.addEventListener("pointerleave", (e) => { if (shell.hasAttribute("data-menu-over") && !ours(e.relatedTarget)) expand(false, tuned("--menu-close-delay", 0)); });
+    const ours = (el) => rail.contains(el) || cell?.contains(el);
+    const wait = () => tuned("--delay-menu-open", 150);
+    for (const el of [rail, cell].filter(Boolean)) {
+      el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") expand(true, wait()); });
+      el.addEventListener("pointerleave", (e) => { if (!ours(e.relatedTarget)) expand(false); });
+    }
     rail.addEventListener("focusin", () => { if (rail.querySelector(":focus-visible")) expand(true); });
     rail.addEventListener("focusout", (e) => { if (!ours(e.relatedTarget)) expand(false); });
-    cell?.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && hidden()) expand(true, tuned("--menu-open-delay", tuned("--delay-menu-open", 150)), true); });
-    cell?.addEventListener("pointerleave", (e) => { if (hidden() && !ours(e.relatedTarget)) expand(false, tuned("--menu-close-delay", 0)); });
-    cell?.addEventListener("focusin", () => { if (hidden() && cell.querySelector(":focus-visible")) expand(true); });
-    cell?.addEventListener("focusout", (e) => { if (hidden() && !ours(e.relatedTarget)) expand(false); });
-    cell?.addEventListener("keydown", (e) => { if (e.key === "Escape") expand(false); });
     rail.addEventListener("keydown", (e) => { if (e.key === "Escape") expand(false); });
-    addEventListener("keydown", (e) => { if (e.key === "Escape" && shell.hasAttribute("data-menu-over")) expand(false); });
-    rail.addEventListener("click", (e) => { if (e.target.closest(".rail-item")) expand(false); });
-    // a page picked in the menu over the page closes it; a section's accordion keeps it open
-    side?.addEventListener("click", (e) => { if (shell.hasAttribute("data-menu-over") && e.target.closest("a[href]")) expand(false); });
-
-    // Folded (pop): a section's pages open beside the rail as you point at it (your call, 23 Oct; the popup of D88,
-    // back): a navigation popup, not an action menu, the menu's own dark a step lifted. It hangs off the section's row
-    // by a notch (the row stays lit), names the section, and lists its pages with their icons in their groups, the
-    // page you're on in the menu's pill; pointing away from both, Escape or a choice closes it. A section without
-    // pages says its name in a tooltip. By the keyboard it opens as its row takes focus, and Tab goes on into it: it's
-    // placed right after the row
-    const flyout = document.createElement("nav");
-    flyout.className = "bs-navpop"; flyout.setAttribute("popover", "manual");
-    let flyTimer, flyFor = null, lit = null;
-    const wide = matchMedia("(min-width: 768px)");
-    const railOnly = () => popMode() && wide.matches && (!desktop.matches || shell.hasAttribute("data-sidebar-hidden"));
-    const light = (item) => { lit?.removeAttribute("data-flying"); lit = item; item?.setAttribute("data-flying", ""); };
-    const close = () => { clearTimeout(flyTimer); if (flyout.matches(":popover-open")) flyout.hidePopover(); flyFor = null; light(null); };
-    const groups = (items) => items.reduce((g, x) => (x === "-" ? g.push([]) : g.at(-1).push(x), g), [[]]).filter((g) => g.length);
-    // a row without pages (Dashboard, Settings, Expand menu) gets the same popup with its name alone, in place of a
-    // tooltip (your ask, 23 Oct): a label, so the pointer passes through it and screen readers have the row's own name
-    const fly = (item, delay = 0) => {
-      clearTimeout(flyTimer);
-      flyTimer = setTimeout(() => {
-        const s = item && sectionOf(item.dataset.section), label = s?.label || item?.getAttribute("aria-label");
-        if (!label || !railOnly()) return close();
-        const solo = !s?.items, key = s?.id || label;
-        if (flyFor !== key) {
-          flyout.toggleAttribute("data-solo", solo);
-          solo ? flyout.setAttribute("aria-hidden", "true") : flyout.removeAttribute("aria-hidden");
-          flyout.setAttribute("aria-label", label);
-          flyout.innerHTML = `<p class="bs-navpop-title">${esc(label)}</p>${solo ? "" : groups(s.items).map((g) => `<div class="bs-navpop-group">${g.map((x) =>
-            `<a class="bs-navpop-link" ${linkAttrs(x.id)}${x.id === opts.current ? ' aria-current="page"' : ""}>${menuIcon(x.icon, 16)}<span>${esc(x.label)}</span></a>`).join("")}</div>`).join("")}`;
-          flyFor = key;
-        }
-        if (flyout.previousElementSibling !== item) item.after(flyout); // next in the tab order
-        light(item);
-        if (!flyout.matches(":popover-open")) flyout.showPopover();
-        // beside the rail, its name level with the row's icon, the notch on that line; kept on screen (the notch
-        // stays on the row)
-        const r = item.getBoundingClientRect(), t = flyout.querySelector(".bs-navpop-title"), mid = r.top + r.height / 2;
-        const top = Math.round(Math.max(8, Math.min(mid - (t.offsetTop + t.offsetHeight / 2), innerHeight - flyout.offsetHeight - 8)));
-        flyout.style.left = `${Math.round(rail.getBoundingClientRect().right + 8)}px`;
-        flyout.style.top = `${top}px`;
-        flyout.style.setProperty("--_notch", `${Math.round(mid - top)}px`);
-      }, delay);
-    };
-    addEventListener("bs-rail-mode", close);
-    rail.addEventListener("pointerover", (e) => {
-      if (e.pointerType !== "mouse" || !railOnly()) return;
-      const item = e.target.closest(".rail-item");
-      if (item && !flyout.contains(item)) fly(item, flyout.matches(":popover-open") ? 0 : 60); // near at once (your call, 23 Oct)
-    });
-    rail.addEventListener("pointerleave", (e) => { if (railOnly() && !flyout.contains(e.relatedTarget)) fly(null, 80); });
-    flyout.addEventListener("pointerenter", () => clearTimeout(flyTimer));
-    flyout.addEventListener("pointerleave", (e) => { if (!rail.contains(e.relatedTarget) || flyout.contains(e.relatedTarget)) fly(null, 80); });
-    flyout.addEventListener("click", (e) => { if (e.target.closest("a")) close(); });
-    let shut = null; // a row whose popup Escape closed: focus back on it doesn't open it again
-    rail.addEventListener("focusin", (e) => {
-      if (!railOnly() || flyout.contains(e.target)) return;
-      const item = e.target.closest(".rail-item");
-      if (item === shut) return;
-      shut = null;
-      if (item?.matches(":focus-visible")) fly(item); else if (item) close();
-    });
-    rail.addEventListener("focusout", (e) => { if (railOnly() && !rail.contains(e.relatedTarget)) close(); });
-    // in it: arrows move between its pages; Escape or ArrowLeft back to its row
-    flyout.addEventListener("keydown", (e) => {
-      const links = [...flyout.querySelectorAll("a")], i = links.indexOf(document.activeElement);
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); links[(i + (e.key === "ArrowDown" ? 1 : -1) + links.length) % links.length]?.focus(); }
-      if (e.key === "Escape" || e.key === "ArrowLeft") { e.preventDefault(); const back = lit; close(); shut = back; back?.focus(); }
-    });
-    rail.addEventListener("keydown", (e) => {
-      if (!railOnly() || flyout.contains(e.target)) return;
-      if (e.key === "ArrowRight") { e.preventDefault(); const item = e.target.closest(".rail-item"); shut = null; if (flyout.matches(":popover-open") && lit === item) flyout.querySelector("a")?.focus(); else if (item) { fly(item); setTimeout(() => flyout.querySelector("a")?.focus()); } } // a name alone has nothing to go into
-      if (e.key === "Escape") { shut = e.target.closest(".rail-item"); close(); }
-    });
-    addEventListener("resize", close);
-    new MutationObserver(close).observe(shell, { attributes: true, attributeFilter: ["data-sidebar-hidden"] });
-    // Over the page, the open section's pages unfold with the menu and fold away as it closes (your note, 22 Oct: its
-    // icons jumped), so what's left at the rail's width as it shuts is the sections alone, where the rail has its icons.
-    // Its own motion (--acc-*), after --menu-acc-lag; the section you leave open is the one that opens next time
-    let kept = null, later;
-    const sections = (on) => {
-      if (!side || document.documentElement.dataset.menuSections === "still") return;
-      clearTimeout(later);
-      if (on) {
-        const d = kept || side.querySelector(".bs-acc[open]"); if (!d) return;
-        d.removeAttribute("data-touched"); d.removeAttribute("data-anim"); d.open = false; // shut at once, then unfold
-        later = setTimeout(() => requestAnimationFrame(() => { d.setAttribute("data-touched", ""); d.setAttribute("data-anim", ""); d.open = true; morph(true); }), tuned("--menu-acc-lag", 0));
-      } else {
-        const d = side.querySelector(".bs-acc[open]"); if (d) kept = d; if (!d) return;
-        d.setAttribute("data-touched", ""); d.removeAttribute("data-anim"); d.open = false;
-      }
-    };
-    // The rail's square for the section you're in becomes the page's pill as the menu opens over the page, and the pill
-    // the square as it closes (your ask, 22 Oct): one shape, in the one pill's look, moving and reshaping between the two, the real ones hidden
-    // while it does, handed over a frame after it goes. The playground's --menu-pill-dur, or data-menu-pill="still"
-    const blobIn = () => side.querySelector(":scope > .bs-morph") || side.insertAdjacentElement("afterbegin", Object.assign(document.createElement("i"), { className: "bs-morph", hidden: true }));
-    const morph = (opening) => {
-      if (!side || document.documentElement.dataset.menuPill === "still") return;
-      const page = side.querySelector('.sidebar-item[aria-current="page"]'), acc = page?.closest(".bs-acc");
-      if (!page || (acc && !acc.open)) return; // its section isn't the open one: nothing to move between
-      const sec = acc ? acc.querySelector(":scope > summary") : page, blob = blobIn();
-      const box = side.getBoundingClientRect(), at = (rc, w) => ({ x: rc.left - box.left + side.scrollLeft, y: rc.top - box.top + side.scrollTop, w: w ?? rc.width, h: rc.height });
-      // where a row sits once settled, not where its own easing-in has it now (your note: it landed 3px off): its layout box
-      const laid = (el, w) => { let x = 0, y = 0; for (let n = el; n && n !== side; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; if (n.offsetParent && !side.contains(n.offsetParent)) break; } return { x, y, w: w ?? el.offsetWidth, h: el.offsetHeight }; };
-      // the square is the rail's own, as wide as a rail row is tall (measured: its size token is in rem, and the rail's rows
-      // are wide while it's open)
-      const square = laid(sec, shell.querySelector(".rail .rail-item")?.offsetHeight || 44), pill = laid(page);
-      // from where it is, if it's on its way already
-      const now = !blob.hidden && blob.getAnimations().length ? at(blob.getBoundingClientRect()) : null;
-      const kf = (b, sq) => ({ transform: `translate(${b.x}px, ${b.y}px)`, width: `${b.w}px`, height: `${b.h}px`, backgroundColor: "var(--bs-pill)", boxShadow: "inset 0 1px 0 var(--bs-pill-edge), inset 0 0 0 1px var(--bs-pill-edge)" }); // one pill, two shapes
-      blob.getAnimations().forEach((x) => x.cancel());
-      side.setAttribute("data-morph", ""); blob.hidden = false;
-      const dur = opening ? tuned("--menu-pill-dur", tuned("--duration-menu-open", 420)) : tuned("--menu-close-dur", tuned("--duration-menu-close", 80));
-      const ease = opening ? tuned("--menu-pill-ease", "") || tuned("--menu-ease", tuned("--ease-emphasized", "cubic-bezier(0.2, 0.8, 0, 1)")) : tuned("--menu-close-ease", "") || tuned("--menu-ease", tuned("--ease-emphasized", "cubic-bezier(0.2, 0.8, 0, 1)"));
-      const from = now ? { ...kf(now, !opening) } : kf(opening ? square : pill, opening), to = kf(opening ? pill : square, !opening);
-      const anim = blob.animate([from, to], { duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : dur, easing: ease, fill: "forwards" });
-      // handed over in one frame, the real one without its fade (your note: a frame of neither, then its fade, blinked)
-      anim.onfinish = () => { side.setAttribute("data-morph-end", ""); side.removeAttribute("data-morph"); blob.hidden = true; requestAnimationFrame(() => requestAnimationFrame(() => side.removeAttribute("data-morph-end"))); };
-    };
-    new MutationObserver(() => {
-      const over = shell.hasAttribute("data-menu-over");
-      if (over !== sections.was) {
-        sections.was = over;
-        // folded or pinned from the logo's cell, the menu stays as it was: nothing to fold, unfold or move
-        if (shell.hasAttribute("data-menu-instant")) return;
-        // closing: the pill goes back to the square while the page's row is still there; opening: once its section is open
-        if (!over) morph(false);
-        sections(over);
-        if (over && document.documentElement.dataset.menuSections === "still") requestAnimationFrame(() => morph(true));
-      }
-      // pinned again, the section left open is open, at once
-      if (!shell.hasAttribute("data-sidebar-hidden") && kept && !side.querySelector(".bs-acc[open]")) { kept.removeAttribute("data-touched"); kept.open = true; }
-    }).observe(shell, { attributes: true, attributeFilter: ["data-menu-over", "data-sidebar-hidden"] });
-    sections.was = false;
+    // a choice shuts it (the page changes, or Settings opens beside it)
+    rail.addEventListener("click", (e) => { if (e.target.closest(".rail-item:not([data-pin-rail])")) expand(false); });
   }
 
+  // The section sidebar (D158, as Bolster's; D24, D26): the section's name, then its pages with their icons, its
+  // groups set apart by space; Settings' groups fold, each by its name. It shows the section of the page you're on,
+  // or Settings once you've picked it on the rail; a section without pages (Getting started, Dashboard, Messages,
+  // Files) has none, and the page takes its column
+  let shown = null; // the section the sidebar shows, when it isn't the current page's (Settings, from the rail)
+  const shownSection = () => (shown && sectionOf(shown)) || sectionOf(opts.current);
+  function sectionHtml(s) {
+    const link = (x) => `<a class="sidebar-item" ${linkAttrs(x.id)} data-item="${x.id}"${x.id === opts.current ? ' aria-current="page"' : ""}>${chrome(x.icon, 18)}<span>${esc(x.label)}</span></a>`;
+    const body = s.items
+      ? s.items.map((x) => (x === "-" ? `<span class="bs-gap" aria-hidden="true"></span>` : link(x))).join("")
+      : s.groups.map((g) => `<details class="bs-group"${g.closed && !g.items.some((x) => x.id === opts.current) ? "" : " open"}><summary class="sidebar-group">${esc(g.label)}${chrome("chevron-down", 12)}</summary><div class="bs-group-body">${g.items.map(link).join("")}</div></details>`).join("");
+    return `<div class="bs-section-in"><h2 class="sidebar-title">${esc(s.label)}</h2>${body}</div>`;
+  }
+  function renderSection() {
+    const nav = shell.querySelector(".bs-section"); if (!nav) return;
+    const s = shownSection(), has = !!(s && (s.items || s.groups));
+    shell.toggleAttribute("data-no-section", !has);
+    nav.setAttribute("aria-label", s?.label || "Section");
+    nav.innerHTML = has ? sectionHtml(s) : "";
+    shell.querySelectorAll(".rail [data-section]").forEach((a) => (a.dataset.section === s?.id ? a.setAttribute("aria-current", s.id === sectionOf(opts.current)?.id ? "page" : "true") : a.removeAttribute("aria-current")));
+    syncHide();
+  }
+  // Hide menu, the page header's first tool (as Bolster's): slides the section sidebar away and gives the page its
+  // width; Show menu brings it back. Remembered in this browser. Desktop only (shell.css)
+  function syncHide() {
+    const b = document.querySelector(".bs-hide-menu"); if (!b) return;
+    const hidden = shell.hasAttribute("data-section-hidden"), l = hidden ? "Show menu" : "Hide menu";
+    b.innerHTML = foldIcon(hidden ? "out" : "in"); b.setAttribute("aria-label", l); b.dataset.tip = l; b.setAttribute("aria-expanded", !hidden);
+    b.hidden = shell.hasAttribute("data-no-section");
+  }
+  function hideButton() {
+    const title = [...document.querySelectorAll(".app-main .page-header .page-title")].find((t) => !t.closest("dialog"));
+    if (!title || title.querySelector(".bs-hide-menu")) return;
+    title.insertAdjacentHTML("afterbegin", `<button class="button page-tool bs-hide-menu" data-variant="ghost" data-size="sm" data-icon-only type="button" data-hide-section></button>`);
+  }
 
   // The one sidebar (D88): every section; one with pages is an accordion (one open at a time, the current
   // page's open on arrival), its pages as text in line with the labels; Settings opens its own window.
@@ -439,7 +322,7 @@ window.BolsterShell = (() => {
     const you = `<button type="button" class="sidebar-item bs-phone" data-not-built="assistant"><img class="bs-bolton" src="${ASSETS}bolton-head.svg" alt=""><span>Ask Bolton</span></button>`
       + `<details class="bs-acc bs-phone" name="bs-nav"><summary class="sidebar-item"><span class="avatar" data-size="sm" data-color="${USER.color}" aria-hidden="true">${USER.initials}</span><span>${esc(USER.name)}</span>${more}</summary><div class="bs-acc-body">${[["profile", "Edit profile", "user-cog"], ["users", "Manage users", "users"], ["logout", "Log out", "log-out"]].map(([id, l, ico]) => `<a class="sidebar-item bs-sub" href="#" data-not-built="${id}">${menuIcon(ico, 14, { optical: true })}<span>${l}</span></a>`).join("")}</div></details>`;
     // the foot (Messages, Files, Help, Settings) stays put; everything above scrolls under it
-    return `<div class="bs-nav-main">${search}${NAV.main.map(row).join("")}${you}${extra}</div><div class="bs-nav-bottom">${NAV.bottom.map(row).join("")}<button type="button" class="sidebar-item bs-fold" data-collapse-sidebar>${foldIcon("in")}<span>Collapse menu</span></button></div>`;
+    return `<div class="bs-nav-main">${search}${NAV.main.map(row).join("")}${you}${extra}</div><div class="bs-nav-bottom">${NAV.bottom.map(row).join("")}</div>`;
   }
 
   // Settings, a full-screen window with its own navigation (D88), as the job's workspace is
@@ -483,24 +366,14 @@ window.BolsterShell = (() => {
     };
   }
 
-  function sidebarHtml(section) {
-    const link = (x) => `<a class="sidebar-item" ${linkAttrs(x.id)} data-item="${x.id}"${x.id === opts.current ? ' aria-current="page"' : ""}>${menuIcon(x.icon, 18)}<span>${esc(x.label)}</span></a>`;
-    let body = "";
-    if (section.items) body = section.items.map((x) => (x === "-" ? `<hr class="bs-sep">` : link(x))).join("");
-    if (section.groups) body = section.groups.map((g) => `<details class="bs-group"${g.closed && !g.items.some((x) => x.id === opts.current) ? "" : " open"}><summary class="sidebar-group">${esc(g.label)}${menuIcon("chevron-down", 14)}</summary>${g.items.map(link).join("")}</details>`).join("");
-    return `<h2 class="sidebar-title">${esc(section.label)}</h2>${body}`;
-  }
-
-
   function setCurrent(itemId) {
     opts.current = itemId;
-    const section = sectionOf(itemId);
-    const side = shell.querySelector(".sidebar");
+    shown = null; // a new page shows its own section
+    const side = shell.querySelector(".bs-sidebar");
     if (!side) return; // embedded: no menu to mark
     side.setAttribute("aria-label", "Main");
     side.innerHTML = navHtml();
-    shell.querySelectorAll("[data-item]").forEach((a) => (a.dataset.item === itemId ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
-    shell.querySelectorAll(".rail [data-section]").forEach((a) => (a.dataset.section === section?.id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+    renderSection();
   }
 
   function hydrateIcons(root = document) {
@@ -696,24 +569,22 @@ window.BolsterShell = (() => {
     opts = { ...opts, ...o, links: { ...SHARED_LINKS, ...o.links } };
     shell = document.querySelector(".app-shell");
     if (EMBED) return mountEmbedded();
-    shell.insertAdjacentHTML("afterbegin", `${topBar()}${rail()}<nav class="sidebar bs-sidebar" aria-label="Main"></nav>`);
-    // no tab bar and no top bar on phones (D88): a floating menu button opens the same sidebar, and closes it
+    // desktop: the rail and the section sidebar (D158); under 1024: the one menu (bs-sidebar, D88), from the floating button
+    shell.insertAdjacentHTML("afterbegin", `${topBar()}${rail()}<nav class="sidebar bs-sidebar" aria-label="Main"></nav><nav class="sidebar bs-section" aria-label="Section"></nav>`);
+    // no tab bar and no top bar on phones (D88): a floating menu button opens the menu, and closes it
     shell.insertAdjacentHTML("beforeend", `<button class="bs-menu-fab" type="button" data-toggle-sidebar aria-label="Menu" aria-expanded="false" data-tip="Menu">${chrome("menu", 20)}${chrome("xmark", 20)}</button>`);
     document.body.insertAdjacentHTML("beforeend", settingsHtml());
-    // folded by default (your call, 23 Oct); opened, it stays open in this browser
-    let unfolded = false; try { unfolded = localStorage.getItem(FOLD_KEY) === "0"; } catch {}
-    if (!unfolded) shell.setAttribute("data-sidebar-hidden", "");
-    // how the folded rail opens: a page may set it (the menu playground), else this browser's pick, else the popup
-    const root = document.documentElement;
-    // the popup beside the rail (D107); the menu over the page (D98) only where a page asks for it (the menu playground)
-    if (!root.dataset.rail) root.dataset.rail = "pop";
-    try { localStorage.removeItem(RAIL_KEY); } catch {}
+    // the rail pinned and the section sidebar hidden, as this browser left them (both off at first, as Bolster's)
+    shell.toggleAttribute("data-rail-pinned", remembered(PIN_KEY));
+    shell.toggleAttribute("data-section-hidden", remembered(HIDE_KEY));
+    shell.removeAttribute("data-sidebar-hidden");
+    hideButton();
     syncPin();
     hydrateIcons();
     setCurrent(opts.current);
     // a section you open eases its pages in (shell.css); one open on arrival or redrawn doesn't: a details
     // created open fires toggle too, so only a toggle right after a click on a section's row counts
-    const side = shell.querySelector(".sidebar");
+    const side = shell.querySelector(".bs-sidebar");
     let picked = -Infinity;
     side.addEventListener("click", (e) => { if (e.target.closest(".bs-acc > summary")) picked = performance.now(); }, true);
     side.addEventListener("toggle", (e) => {
@@ -790,16 +661,16 @@ window.BolsterShell = (() => {
     const phone = matchMedia("(max-width: 767px)");
     // Escape closes the phone's and tablet's menu, back to its button
     addEventListener("keydown", (e) => {
-      const s = shell.querySelector(".sidebar");
+      const s = shell.querySelector(".bs-sidebar");
       if (e.key === "Escape" && narrow.matches && s.hasAttribute("data-open")) { s.removeAttribute("data-open"); shell.querySelector(".bs-menu-fab")?.focus(); }
     });
     // however the menu closes (a link, a tap outside, Escape), its buttons say so: the floating one shows ☰ again
     new MutationObserver(() => {
-      const open = shell.querySelector(".sidebar").hasAttribute("data-open");
+      const open = shell.querySelector(".bs-sidebar").hasAttribute("data-open");
       shell.querySelectorAll("[data-toggle-sidebar]").forEach((b) => b.setAttribute("aria-expanded", open));
       const fab = shell.querySelector(".bs-menu-fab"); fab.setAttribute("aria-label", open ? "Close menu" : "Menu"); fab.dataset.tip = open ? "Close menu" : "Menu";
     })
-      .observe(shell.querySelector(".sidebar"), { attributes: true, attributeFilter: ["data-open"] });
+      .observe(shell.querySelector(".bs-sidebar"), { attributes: true, attributeFilter: ["data-open"] });
     document.addEventListener("click", (e) => {
       const nb = e.target.closest("[data-not-built]");
       if (nb) {
@@ -809,9 +680,19 @@ window.BolsterShell = (() => {
         toast(`${name} isn't part of this prototype yet.`);
         return;
       }
-      const side0 = shell.querySelector(".sidebar");
-      // Settings, from the sidebar, the rail or the company menu: its own window (D88)
+      const side0 = shell.querySelector(".bs-sidebar");
+      // Settings, from the rail or the company menu: on desktop its pages in the section sidebar, the page left as it
+      // is (D158, as Bolster's); under 1024, from the menu, its own window (D88)
       const set = e.target.closest("[data-open-settings]");
+      if (set && !narrow.matches) {
+        e.preventDefault();
+        set.closest("[popover]")?.hidePopover();
+        shown = "settings";
+        if (shell.hasAttribute("data-section-hidden")) { shell.removeAttribute("data-section-hidden"); remember(HIDE_KEY, false); }
+        renderSection();
+        requestAnimationFrame(() => shell.querySelector(".bs-section .sidebar-item, .bs-section summary")?.focus({ preventScroll: true }));
+        return;
+      }
       if (set) {
         e.preventDefault();
         set.closest("[popover]")?.hidePopover();
@@ -836,29 +717,21 @@ window.BolsterShell = (() => {
         if (el) { el.open = true; el.querySelector("summary")?.focus(); }
         return;
       }
-      // the logo's cell folds the menu to the icon rail and keeps it open again (desktop), remembered in this browser
-      if (e.target.closest("[data-collapse-sidebar]")) {
-        // a swap in place, nothing moving for a frame: folded, the pinned menu becomes the menu over the page, open
-        // where it was until the pointer (or the keyboard) leaves, then folds as it always does; pinned, the menu over
-        // the page becomes the pinned one (the audit: folding showed the old menu's column in the rail's strip, then
-        // swept the rail's labels away; pinning left the menu "over the page" and a stray pill flew as you left it)
-        shell.setAttribute("data-menu-instant", "");
-        const folded = shell.toggleAttribute("data-sidebar-hidden");
-        try { localStorage.setItem(FOLD_KEY, folded ? "1" : "0"); } catch {}
-        syncPin();
-        if (popMode()) {
-          // the rail as it is; focus to the button that undoes it, at the rail's foot or the logo's cell
-          if (e.detail === 0) requestAnimationFrame(() => shell.querySelector(folded ? ".rail .bs-fold.rail-item" : ".bs-sidebar button.bs-fold")?.focus({ preventScroll: true }));
-        } else {
-          shell.querySelector(".rail")?.toggleAttribute("data-expanded", folded);
-          shell.toggleAttribute("data-menu-over", folded && e.detail > 0); // by the keyboard, the rail's own labels (I9)
-        }
-        requestAnimationFrame(() => requestAnimationFrame(() => shell.removeAttribute("data-menu-instant")));
+      // Pin sidebar keeps the rail open in the layout, Unpin lets it shut (D25), remembered in this browser
+      if (e.target.closest("[data-pin-rail]")) {
+        const on = shell.toggleAttribute("data-rail-pinned");
+        shell.querySelector(".rail")?.removeAttribute("data-expanded");
+        remember(PIN_KEY, on); syncPin();
         return;
       }
-      if (e.target.closest(".sidebar a[href^='#']:not([href='#'])")) shell.querySelector(".sidebar").removeAttribute("data-open");
+      // Hide menu and Show menu (the page header's), remembered in this browser
+      if (e.target.closest("[data-hide-section]")) {
+        remember(HIDE_KEY, shell.toggleAttribute("data-section-hidden")); syncHide();
+        return;
+      }
+      if (e.target.closest(".sidebar a[href^='#']:not([href='#'])")) shell.querySelector(".bs-sidebar").removeAttribute("data-open");
       const side = shell.querySelector(".sidebar[data-open]");
-      if (side && narrow.matches && !e.target.closest(".sidebar, [data-toggle-sidebar], [data-collapse-sidebar]")) side.removeAttribute("data-open");
+      if (side && narrow.matches && !e.target.closest(".sidebar, [data-toggle-sidebar]")) side.removeAttribute("data-open");
     });
   }
 

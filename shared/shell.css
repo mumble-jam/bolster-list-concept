@@ -8,9 +8,6 @@
 @property --bs-room { syntax: "<length>"; inherits: true; initial-value: 0px; }
 
 @layer concept {
-  /* the folded rail opens as wide as the menu is pinned (D92), so opening it on hover and pinning it are the same
-     menu: the logo's cell, its fold button and the rows stay where they are when you pin or fold it */
-  :root { --shell-rail-expanded-width: var(--shell-sidebar-width); }
   /* ---------- top bar ---------- */
   /* logo sits in a cell as wide as the rail, so it lines up with the rail icons */
   .bs-logo {
@@ -28,24 +25,6 @@
   .bs-logo-cut { fill: var(--color-surface-chrome); }
   .bs-logo-link { display: flex; align-items: center; flex: none; align-self: stretch; border-radius: var(--radius-sm); }
   .bs-logo-link:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: -2px; } /* inside the cell, which clips */
-  /* folding the menu, at the logo cell's far end (D92): its right edge in line with the menu's rows (the menu's 8 in,
-     past the cell's edge), the menu's shape (a row's corners, 32 square), the chrome's quiet ink; the cell clips it
-     while the rail is shut */
-  .bs-pin {
-    /* where it is when the cell's open, its right edge on the rows' (8 in from the menu's, inside its border): the
-       folded cell clips it and the edge brings it in, as the labels (held to the cell's end, it sat on the logo
-       folded, your note, 22 Oct) */
-    position: absolute; inset-block: 0; inset-inline-start: calc(var(--shell-rail-expanded-width) - var(--border-width-default) - var(--space-2) - 2rem); margin-block: auto;
-    display: inline-grid; place-items: center; flex: none;
-    inline-size: 2rem; block-size: 2rem; padding: 0; border: 0; border-radius: var(--radius-md); background: none;
-    color: var(--color-content-on-chrome-muted); cursor: pointer;
-    transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
-  }
-  .bs-pin > svg { inline-size: 1rem; block-size: 1rem; }
-  @media (hover: hover) { .bs-pin:hover { background: var(--color-surface-chrome-hover); color: var(--color-content-on-chrome); } }
-  .bs-pin:active { background: color-mix(in oklab, var(--color-content-on-chrome) 13%, transparent); transition-duration: var(--duration-press); }
-  .bs-pin:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: -2px; }
-
   /* company switcher: 32 tall, 14px medium, 6px gap */
   .bs-company {
     display: inline-flex; align-items: center; gap: calc(var(--space-1) + var(--space-0-5)); flex: none;
@@ -121,7 +100,7 @@
     /* the page you're on: a light lift with a faint lit edge, the same pill in the menu and in the folded rail (your
        call, 22 Oct: the menu's, over the rail's flat fill), so one becomes the other without changing its look */
     .app-shell { --bs-pill: color-mix(in oklab, var(--color-content-on-chrome) 13%, transparent); --bs-pill-edge: color-mix(in oklab, var(--color-content-on-chrome) 7%, transparent); }
-    .app-shell > .rail .rail-item[aria-current="page"] { background: var(--bs-pill); box-shadow: inset 0 1px 0 var(--bs-pill-edge), inset 0 0 0 1px var(--bs-pill-edge); color: var(--color-content-on-chrome); }
+    .app-shell > .rail .rail-item[aria-current] { background: var(--bs-pill); box-shadow: inset 0 1px 0 var(--bs-pill-edge), inset 0 0 0 1px var(--bs-pill-edge); color: var(--color-content-on-chrome); }
     .bs-sidebar {
       /* three steps of ink, as Shopify's: the section you're in (and the page) brightest, the other sections a
          step down, a section's pages quieter still; the pill a light lift with a faint lit edge */
@@ -331,69 +310,53 @@
   .bs-group > summary:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: -2px; }
   @media (hover: hover) { .bs-group > summary:hover { color: var(--color-content-primary); } }
 
-  /* desktop: the sidebar is the menu; hidden (the page header's button), the icon rail takes its place */
+  /* ---------- desktop: Bolster's two layers (D158) ----------
+     The rail (60, the chrome's dark) opens over the page as you point at it, and can be pinned open; the section
+     sidebar (256, the paper) beside it lists the section's pages, and Hide menu slides it away. The product's shapes,
+     the system's look and motion: its tokens, not the product's 1s slides */
   @media (min-width: 1024px) {
-    .app-shell:not([data-sidebar-hidden]) { --_rail-column: 0px; }
-    .app-shell:not([data-sidebar-hidden]) > .rail { display: none; }
-    /* the logo's cell is as wide as the sidebar under it, the mark where the rail's icons are */
-    .app-shell:not([data-sidebar-hidden]) .bs-logo { inline-size: var(--shell-sidebar-width); }
-    /* the folded rail widens over the page as you point at it, and the logo's cell with it, over the top bar, so the
-       mark has room to grow into the wordmark (D91); both at the menu's ease-out, 420ms, the logo's own pace. The menu
-       playground (concepts/menu-playground) tunes these through --menu-*; unset, they're the values here */
-    .app-shell[data-sidebar-hidden] .rail { transition-duration: var(--menu-close-dur, var(--duration-menu-close)); transition-timing-function: var(--menu-close-ease, var(--menu-ease, var(--ease-emphasized))); }
-    .app-shell[data-sidebar-hidden] .rail[data-expanded] { transition-duration: var(--menu-open-dur, var(--duration-menu-open)); transition-timing-function: var(--menu-ease, var(--ease-emphasized)); }
-    /* the cell at the menu's pace as it opens and folds, at the top bar's as the bar scrolls away (the audit: at the
-       menu's 80, the logo dipped 37 and crept back as the bar went) */
-    .app-shell[data-sidebar-hidden] .bs-logo {
-      --_d: var(--menu-close-dur, var(--duration-menu-close)); --_e: var(--menu-close-ease, var(--menu-ease, var(--ease-emphasized)));
-      z-index: 1; transition: inline-size var(--_d) var(--_e), margin var(--_d) var(--_e), translate var(--duration-chrome) var(--ease-out), border-color var(--duration-chrome) var(--ease-out);
+    /* the one menu is the phone's and the tablet's */
+    .bs-sidebar { display: none; }
+    /* the rail opens at the menu's pace on the emphasized curve, quick to start and long to settle, and shuts quicker;
+       its labels come in as it opens (shell.css's opacity) */
+    .app-shell > .rail { transition: inline-size var(--duration-menu-close) var(--ease-emphasized), box-shadow var(--duration-menu-close) var(--ease-emphasized), inset-block-start var(--duration-chrome) var(--ease-out), block-size var(--duration-chrome) var(--ease-out); }
+    .app-shell > .rail[data-expanded] { transition-duration: var(--duration-menu-open), var(--duration-menu-open), var(--duration-chrome), var(--duration-chrome); }
+    .app-shell > .rail .rail-label { transition: opacity var(--duration-fast) var(--ease-out-soft); }
+    .app-shell > .rail[data-expanded] .rail-label { transition-delay: calc(var(--duration-menu-open) * 0.1); }
+    /* the logo's cell is the rail's: as wide, widening with it over the top bar, the mark growing into the wordmark
+       (D91); pinned, the wordmark in a cell as wide as the pinned rail */
+    .bs-logo { --_d: var(--duration-menu-close); z-index: 1; transition: inline-size var(--_d) var(--ease-emphasized), margin var(--_d) var(--ease-emphasized), translate var(--duration-chrome) var(--ease-out), border-color var(--duration-chrome) var(--ease-out); }
+    .app-shell:has(> .rail[data-expanded]) .bs-logo { --_d: var(--duration-menu-open); inline-size: var(--shell-rail-expanded-width); margin-inline-end: calc(var(--shell-rail-width) - var(--shell-rail-expanded-width)); }
+    .app-shell[data-rail-pinned] .bs-logo { inline-size: var(--shell-rail-expanded-width); }
+    .app-shell[data-rail-pinned] > .rail .rail-label { transition: none; }
+    /* the section sidebar slides away from under its pages (they keep their width, clipped), at the panel's pace */
+    .bs-section {
+      padding: 0; overflow: hidden;
+      transition: inline-size var(--duration-panel) var(--ease-emphasized), border-width var(--duration-panel) var(--ease-emphasized), inset-block-start var(--duration-chrome) var(--ease-out), block-size var(--duration-chrome) var(--ease-out);
     }
-    .app-shell[data-sidebar-hidden]:has(> .rail[data-expanded]) .bs-logo { --_d: var(--menu-open-dur, var(--duration-menu-open)); --_e: var(--menu-ease, var(--ease-emphasized)); }
-    /* the rail under the menu over the page keeps its shadow to itself: the menu's is the one (the audit: two, and
-       the rail's out past the edge from the first frame) */
-    .app-shell[data-menu-over] > .rail { box-shadow: none; }
-    /* folding or pinning from the logo's cell is a swap in place, the menu where it was (see shell.js) */
-    .app-shell[data-menu-instant] :is(.rail, .bs-logo, .sidebar, .sidebar *), .app-shell[data-menu-instant] .sidebar *::before { transition: none !important; animation: none !important; }
-    .app-shell[data-sidebar-hidden]:has(> .rail[data-expanded]) .bs-logo { inline-size: var(--shell-rail-expanded-width); margin-inline-end: calc(var(--shell-rail-width) - var(--shell-rail-expanded-width)); }
-    /* the logo stays put as the top bar slides away only over the rail; over the sidebar it goes with the bar */
-    :root[data-chrome-hidden] .app-shell:not([data-sidebar-hidden]) .bs-logo { translate: none; box-shadow: none; }
-    /* the top bar's rule runs on under the logo, over the menu (your call, 21 Oct, back from the design pass) */
-    .app-shell[data-sidebar-hidden] { grid-template-columns: var(--_rail-column) 0 minmax(0, 1fr); }
-    .app-shell[data-sidebar-hidden] .sidebar { display: none; }
-    /* folded, pointing at the rail opens the menu itself over the page (D98): the pinned menu's sections and
-       accordions, unfolding from the rail's width to its own at the menu's pace as the logo grows; it folds back the
-       same way as the pointer leaves. Shut, it's out of reach (hidden), so nothing in it takes focus */
-    .app-shell[data-sidebar-hidden] .sidebar {
-      display: flex; position: fixed; inset-block: var(--shell-top-bar-height) 0; inset-inline-start: 0; z-index: calc(var(--z-popover) + 1);
-      block-size: auto; visibility: hidden; --bs-edge: var(--shell-rail-width); --bs-room: 0px; clip-path: inset(0 calc(100% - var(--bs-edge) - var(--bs-room)) 0 0);
-      --_d: var(--menu-close-dur, var(--duration-menu-close)); --_e: var(--menu-close-ease, var(--menu-ease, var(--ease-emphasized)));
-      transition: --bs-edge var(--_d) var(--_e), --bs-room 0s, translate var(--_d) var(--_e), box-shadow var(--_d) var(--_e), visibility 0s linear var(--_d);
+    .bs-section-in {
+      inline-size: calc(var(--shell-sidebar-width) - var(--border-width-default)); block-size: 100%;
+      overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 var(--space-2) var(--space-3);
     }
-    /* open, the edge goes as far as the menu's own and no further, so it moves as the logo's cell above it, landing with
-       it (your note, 22 Oct: the logo's came out slower once the edge went further, past it); the room for the shadow
-       past it opens in the last 40%, when the edge is all but there, and shuts at once as it folds */
-    .app-shell[data-sidebar-hidden][data-menu-over] .sidebar { --_d: var(--menu-open-dur, var(--duration-menu-open)); --_e: var(--menu-ease, var(--ease-emphasized)); visibility: visible; --bs-edge: 100%; --bs-room: 2rem; box-shadow: var(--menu-over-shadow, var(--shadow-raised)); transition-delay: 0s; }
-    .app-shell[data-sidebar-hidden][data-menu-over] .sidebar { transition: --bs-edge var(--_d) var(--_e), --bs-room calc(var(--_d) * 0.4) linear calc(var(--_d) * 0.6), translate var(--_d) var(--_e), box-shadow var(--_d) var(--_e), visibility 0s; }
-    .app-shell[data-sidebar-hidden] .sidebar { --_fade: var(--menu-edge-fade, 3rem); }
-    /* the labels and pages fade in after the edge, from 5% into its opening, over 60% of it, and out first as it folds
-       (your values, 22 Oct, from the playground; before, they faded at the edge, and before that its first frame showed
-       their first letters, inside the rail's 60): the first frame is the rail's icons alone */
-    .app-shell[data-sidebar-hidden] .sidebar :is(.sidebar-item > span, .bs-acc-body, .sidebar-title, .bs-rail-more, .bs-acc-more) {
-      opacity: 0; transition: opacity calc(var(--menu-close-dur, var(--duration-menu-close)) * 0.4) var(--ease-out-soft);
-    }
-    .app-shell[data-sidebar-hidden][data-menu-over] .sidebar :is(.sidebar-item > span, .bs-acc-body, .sidebar-title, .bs-rail-more, .bs-acc-more) {
-      opacity: 1; transition: opacity calc(var(--menu-open-dur, var(--duration-menu-open)) * 0.6) var(--menu-ease, var(--ease-emphasized)) calc(var(--menu-open-dur, var(--duration-menu-open)) * var(--menu-label-lag, 0.05));
-    }
-    /* and the rule over its foot, which the rail hasn't */
-    .app-shell[data-sidebar-hidden] .bs-nav-bottom { border-block-start-color: transparent; transition: border-color calc(var(--menu-close-dur, var(--duration-menu-close)) * 0.4) var(--ease-out-soft); }
-    .app-shell[data-sidebar-hidden][data-menu-over] .bs-nav-bottom { border-block-start-color: var(--color-line-chrome); transition: border-color calc(var(--menu-open-dur, var(--duration-menu-open)) * 0.6) var(--menu-ease, var(--ease-emphasized)) calc(var(--menu-open-dur, var(--duration-menu-open)) * var(--menu-label-lag, 0.05)); }
-    @media (prefers-reduced-motion: reduce) { .app-shell[data-sidebar-hidden] .sidebar { transition: none; } }
-    /* a section with pages says so in the open rail (the keyboard's way in): a chevron at the row's end */
-    .bs-rail-more { display: inline-flex; margin-inline: auto var(--space-3); color: var(--color-content-on-chrome-muted); opacity: 0;
-      transition: opacity var(--duration-fast) var(--ease-standard), translate var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-standard); }
-    .bs-rail-more > svg { inline-size: 0.75rem; block-size: 0.75rem; }
-    .rail[data-expanded] .bs-rail-more { opacity: 1; }
+    .app-shell[data-section-hidden] .bs-section { inline-size: 0; border-inline-end-width: 0; }
+    .app-shell[data-section-hidden] .bs-section-in { visibility: hidden; transition: visibility 0s linear var(--duration-panel); }
+    /* a section without pages has no sidebar at all (no Hide menu either) */
+    .app-shell[data-no-section] .bs-section { display: none; }
+    /* the rail's open labels and the pinned one take their links' names, so nothing else needs a tooltip */
+    .rail .bs-pin-rail > svg { block-size: 1rem; }
+    @media (prefers-reduced-motion: reduce) { .app-shell > .rail, .bs-logo, .bs-section, .bs-section-in { transition: none; } }
   }
+  /* the section's groups set apart by space, as Bolster's (no rule on the paper) */
+  .bs-section .bs-gap { display: block; block-size: var(--space-3); margin: 0; background: none; }
+  /* Settings' groups fold by their names; they ease open and shut, at the menu section's pace */
+  .bs-section .bs-group { display: block; interpolate-size: allow-keywords; }
+  .bs-section .bs-group > summary { display: flex; align-items: center; }
+  .bs-section .bs-group::details-content { block-size: 0; overflow: clip; transition: block-size var(--duration-menu-section) var(--ease-emphasized), content-visibility var(--duration-menu-section) allow-discrete; }
+  .bs-section .bs-group[open]::details-content { block-size: auto; }
+  @media (prefers-reduced-motion: reduce) { .bs-section .bs-group::details-content { transition: none; } }
+  /* Hide menu, the page header's first tool, desktop only */
+  .bs-hide-menu[hidden] { display: none; }
+  @media (max-width: 1023px) { .bs-hide-menu, .bs-section { display: none; } }
 
   /* ---------- narrower screens ---------- */
   @media (max-width: 1023px) {
@@ -461,7 +424,6 @@
   /* ---------- page header tools: hide menu, refresh ---------- */
   .page-title .page-tool { color: var(--color-content-secondary); }
   /* folding is desktop's: narrower, the rail is always there and the sidebar opens over the page */
-  @media (max-width: 1023px) { .bs-pin { display: none; } }
 
   /* ---------- global search: a panel under the top bar's field (search.js, D119, Drafts) ----------
      As wide as the field (440 at least), 6 under it, a raised surface in the page's theme, its groups on outline cards.
